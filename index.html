@@ -1,0 +1,3459 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Generador de Conduces — Gabriel Tobias Pereyra</title>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-dark: #4338CA;
+      --primary-light: #EEF2FF;
+      --accent: #10B981;
+      --accent-dark: #059669;
+      --orange: #F97316;
+      --orange-dark: #EA580C;
+      --danger: #EF4444;
+      --danger-dark: #DC2626;
+      --success: #22C55E;
+      --success-dark: #16A34A;
+      --gray: #64748B;
+      --gray-dark: #475569;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --ink-secondary: #334155;
+      --line: #E2E8F0;
+      --line-strong: #CBD5E1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.06);
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%);
+      color: var(--ink);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+
+    .sheet {
+      width: 100%;
+      min-height: 100vh;
+      padding: 32px 48px 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 24px 32px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sub {
+      margin: 0 0 24px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 10px;
+      padding: 6px;
+      background: var(--bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+    }
+
+    .tab-btn {
+      padding: 10px 22px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--gray-dark);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.01em;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    #tabGenerador label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--ink);
+      transition: all 0.2s ease;
+    }
+
+    select:hover,
+    input:hover {
+      border-color: var(--line-strong);
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+
+    .row2 {
+      display: flex;
+      gap: 20px;
+    }
+
+    .row2 .field {
+      flex: 1;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 20px;
+      margin-top: 8px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: var(--line-strong);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+      color: var(--gray);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 8px 16px;
+      font-size: 13px;
+      margin-top: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+      box-shadow: 0 2px 8px rgba(34, 197, 94, 0.2);
+    }
+
+    .btn-success:hover {
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--gray) 0%, var(--gray-dark) 100%);
+      box-shadow: 0 2px 8px rgba(100, 116, 139, 0.2);
+    }
+
+    .btn-secondary:hover {
+      box-shadow: 0 4px 14px rgba(100, 116, 139, 0.3);
+    }
+
+    .btn-print {
+      background: linear-gradient(135deg, var(--accent) 0%, #059669 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+      gap: 6px;
+    }
+
+    .btn-print:hover {
+      background: linear-gradient(135deg, #059669 0%, var(--accent) 100%);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .config-section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .config-section h3 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      color: var(--ink);
+      padding-bottom: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    .config-section h3::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%);
+      border-radius: 2px;
+    }
+
+    .list-container {
+      margin-top: 14px;
+      max-height: 320px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 6px;
+    }
+
+    .list-container::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .list-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .list-container::-webkit-scrollbar-thumb {
+      background: var(--line-strong);
+      border-radius: 4px;
+    }
+
+    .list-container::-webkit-scrollbar-thumb:hover {
+      background: var(--gray);
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      transition: all 0.2s ease;
+      margin-bottom: 4px;
+      background: var(--surface);
+    }
+
+    .list-item:hover {
+      background: var(--primary-light);
+    }
+
+    .list-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .list-item span {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dynamic-form {
+      margin-top: 20px;
+      padding: 24px;
+      border: 1.5px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    .dynamic-form h4 {
+      margin-top: 0;
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .preview {
+      margin-top: 36px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: none;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .preview.show {
+      display: block;
+    }
+
+    .preview h2 {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    table.p {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    table.p th,
+    table.p td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    table.p th {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      font-size: 13px;
+    }
+
+    table.p tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.p tr:hover td {
+      background: var(--primary-light);
+    }
+
+    .downloads {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .dlbtn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+      text-decoration: none;
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.25);
+    }
+
+    .dlbtn::before {
+      content: '⬇';
+      font-size: 16px;
+    }
+
+    .dlbtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--gray);
+      margin-top: 20px;
+      line-height: 1.6;
+      padding: 14px 18px;
+      background: var(--primary-light);
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--primary);
+    }
+
+    #tabGenerador,
+    #tabConfiguracion {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    #btnTabGenerador,
+    #btnTabConfig {
+      width: auto;
+      margin-top: 0;
+    }
+
+    #configEmpresaSelect {
+      width: auto;
+      flex: 1;
+    }
+
+    /* ===== DÍAS SIN CLASE ===== */
+    .dias-sin-clase {
+      margin: 28px 0 24px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dsc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .dsc-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dsc-title::before {
+      content: '📅';
+      font-size: 18px;
+    }
+
+    .dsc-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--gray-dark);
+    }
+
+    .dsc-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .dsc-actions .btn-sm {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border: 1.5px solid var(--line);
+      box-shadow: none;
+      transition: all 0.2s ease;
+    }
+
+    .dsc-actions .btn-sm:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .dsc-grid-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .dsc-grid {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 520px;
+    }
+
+    .dsc-grid th,
+    .dsc-grid td {
+      padding: 14px 12px;
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .dsc-grid tr:last-child td {
+      border-bottom: none;
+    }
+
+    .dsc-grid th:last-child,
+    .dsc-grid td:last-child {
+      border-right: none;
+    }
+
+    .dsc-grid thead th {
+      background: linear-gradient(135deg, var(--primary-light) 0%, #E0F2FE 100%);
+      color: var(--primary-dark);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .dsc-grid thead th:first-child {
+      text-align: left;
+      padding-left: 18px;
+      width: 120px;
+    }
+
+    .dsc-grid tbody tr:hover {
+      background: #F8FAFC;
+    }
+
+    .dsc-grid td:first-child {
+      text-align: left;
+      padding-left: 18px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .dsc-grid .dsc-centro-cell {
+      background: var(--bg);
+      font-weight: 600;
+      color: var(--primary-dark);
+      text-align: left;
+      padding-left: 18px;
+    }
+
+    /* Modern checkbox */
+    .dsc-check {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: #fff;
+      border: 2px solid var(--line-strong);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      vertical-align: middle;
+    }
+
+    .dsc-check:hover {
+      border-color: var(--primary);
+      transform: scale(1.05);
+    }
+
+    .dsc-check:checked {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-color: var(--primary);
+    }
+
+    .dsc-check:checked::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid #fff;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg);
+    }
+
+    .dsc-cell-empty {
+      background: repeating-linear-gradient(
+        45deg,
+        #F1F5F9,
+        #F1F5F9 6px,
+        #E2E8F0 6px,
+        #E2E8F0 12px
+      );
+    }
+
+    /* ===== FACTURA GUBERNAMENTAL ===== */
+    #tabFactura {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fact-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: end;
+    }
+
+    .fact-periodo-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+    }
+
+    .fact-datos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 16px;
+      align-items: end;
+    }
+
+    #facturaEmpresaSelect, #facturaMes, #facturaAnio {
+      font-size: 16px;
+      font-weight: 600;
+      padding: 14px 16px;
+    }
+
+    .fact-info-table {
+      margin-top: 18px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .fact-info-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    .fact-info-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .fact-table {
+      display: none;
+    }
+
+    /* FACTURA: Tabla con el mismo estilo que Relación de Conduces, ajustada para centrar columnas 2 y 3 */
+    .fact-rel-tabla {
+      min-width: 0;
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .fact-rel-tabla thead th:nth-child(2),
+    .fact-rel-tabla thead th:nth-child(3) {
+      text-align: center;
+    }
+
+    .fact-rel-tabla tbody td:nth-child(2),
+    .fact-rel-tabla tbody td:nth-child(3) {
+      text-align: center;
+    }
+
+    .fact-rel-tabla tbody tr:hover td {
+      background: var(--primary-light);
+    }
+
+    .fact-totales-box {
+      margin-top: 20px;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #F1F5F9 0%, #E0E7FF 100%);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      max-width: 360px;
+      margin-left: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fact-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line-strong);
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      font-size: 14px;
+    }
+
+    .fact-total-row:last-child {
+      border-bottom: none;
+    }
+
+    .fact-total-label {
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+    }
+
+    .fact-total-value {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+
+    .fact-total-row-final {
+      padding-top: 12px;
+      margin-top: 4px;
+    }
+
+    .fact-total-value-final {
+      font-size: 18px;
+      color: #059669;
+      font-weight: 900;
+      text-shadow: 0 1px 0 rgba(16,185,129,0.15);
+    }
+
+    .fact-btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .fact-btn-download {
+      padding: 14px 24px !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===== RELACIÓN DE CONDUCES ===== */
+    #tabRelacion {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    #tabRelacion #relacionEmpresaSelect {
+      font-size: 16px;
+      font-weight: 600;
+      padding: 14px 16px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      border: 2px dashed var(--line-strong);
+      border-radius: var(--radius-lg);
+      background: var(--bg);
+      margin-top: 20px;
+    }
+
+    .empty-icon {
+      font-size: 56px;
+      margin: 0 0 16px;
+    }
+
+    .empty-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 6px;
+    }
+
+    .empty-sub {
+      font-size: 14px;
+      color: var(--gray-dark);
+      margin: 0;
+    }
+
+    .rel-seccion-titulo {
+      margin: 32px 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rel-seccion-titulo:first-child {
+      margin-top: 8px;
+    }
+
+    .rel-seccion-titulo::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--line-strong) 0%, transparent 100%);
+    }
+
+    .rel-opciones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .btn-rel {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 20px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      margin: 0;
+      font-family: inherit;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-rel::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--primary);
+      border-radius: var(--radius) 0 0 var(--radius);
+    }
+
+    .btn-rel:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-rel:hover::before {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%);
+    }
+
+    .btn-rel-icon {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .btn-rel span:nth-child(2) {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .btn-rel-sub {
+      font-size: 12px;
+      color: var(--gray);
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .btn-rel-general {
+      background: linear-gradient(135deg, var(--primary-light) 0%, #FFFFFF 100%);
+    }
+
+    .btn-rel-general::before {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%);
+    }
+
+    .btn-rel-centro::before {
+      background: var(--accent);
+    }
+
+    .btn-rel-centro:hover::before {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--orange) 100%);
+    }
+
+    .rel-visor {
+      margin-top: 32px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .rel-visor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      background: linear-gradient(135deg, var(--primary-light) 0%, #E0F2FE 100%);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .rel-visor-titulo {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .rel-visor-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--gray-dark);
+    }
+
+    .rel-visor-acciones {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .rel-cantidad {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--primary);
+      color: var(--primary-dark);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .rel-tabla-wrapper {
+      overflow-x: auto;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .rel-tabla {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 780px;
+    }
+
+    .rel-tabla thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 2px solid var(--primary-dark);
+    }
+
+    .rel-tabla thead th:last-child {
+      text-align: right;
+    }
+
+    .rel-tabla tbody td {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      color: var(--ink-secondary);
+      vertical-align: middle;
+    }
+
+    .rel-tabla tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rel-tabla tbody tr:hover td {
+      background: var(--primary-light);
+    }
+
+    .rel-tabla td:nth-child(2) {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 15px;
+    }
+
+    .rel-tabla td:nth-child(1) {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .rel-tabla td:nth-child(3) .rel-codigo {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 10px;
+      font-family: 'Consolas', monospace;
+    }
+
+    .rel-tabla td:nth-child(3) .rel-centro-nombre {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .rel-tabla td:last-child {
+      text-align: right;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .rel-tabla tfoot td {
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #F8FAFC 0%, var(--primary-light) 100%);
+      border-top: 2px solid var(--primary);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .rel-tabla tfoot td:last-child {
+      text-align: right;
+      font-size: 18px;
+    }
+
+    .rel-tabla .rel-sin-datos td {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray);
+      font-style: italic;
+    }
+
+    .rel-tabla thead th:nth-child(5) {
+      text-align: center;
+    }
+
+    .rel-tabla tbody td:nth-child(5) {
+      text-align: center;
+    }
+
+    .rel-tabla tfoot td:nth-child(5) {
+      text-align: right;
+    }
+
+    .btn-delete-reg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid #FECACA;
+      background: #FEF2F2;
+      color: var(--danger);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .btn-delete-reg:hover {
+      background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+      color: #fff;
+      border-color: var(--danger);
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .rel-fila-eliminando {
+      animation: fadeOutRow 0.3s ease-out forwards;
+    }
+
+    @keyframes fadeOutRow {
+      to {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+    }
+
+    .rel-empty-after-delete {
+      padding: 24px;
+      text-align: center;
+      border-radius: 12px;
+      background: var(--primary-light);
+      border: 1.5px dashed var(--primary);
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-top: 16px;
+    }
+
+    /* ===== EDITOR DE MENÚS EN CONFIGURACIÓN ===== */
+    .btn-semana {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-semana:hover {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: var(--primary);
+    }
+    .btn-semana.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #FFFFFF;
+      border-color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .menu-calendario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .dia-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .dia-card:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px);
+    }
+    .dia-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--line-strong);
+    }
+    .dia-nombre {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .dia-badge {
+      font-size: 11px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .dia-menu-body {
+      flex: 1;
+      margin-bottom: 16px;
+    }
+    .dia-menu-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    .dia-menu-plato {
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .dia-menu-comp {
+      font-size: 12px;
+      color: var(--orange-dark);
+      background: rgba(249, 115, 22, 0.08);
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      padding: 5px 9px;
+      border-radius: 6px;
+      display: inline-block;
+      font-weight: 600;
+    }
+    .btn-edit-dia {
+      width: 100%;
+      padding: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      margin-top: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sheet">
+    <div class="header-area">
+      <div>
+        <p class="eyebrow">Gabriel Tobias Pereyra</p>
+        <h1>Generador de Conduces</h1>
+      </div>
+      <div class="tabs-nav">
+        <button id="btnTabGenerador" class="tab-btn active" onclick="switchTab('generador')">Generador</button>
+        <button id="btnTabRelacion" class="tab-btn" onclick="switchTab('relacion')">Relación de Conduces</button>
+        <button id="btnTabFactura" class="tab-btn" onclick="switchTab('factura')">Factura</button>
+        <button id="btnTabConfig" class="tab-btn" onclick="switchTab('configuracion')">Configuración</button>
+      </div>
+    </div>
+
+    <!-- TAB GENERADOR -->
+    <div id="tabGenerador" class="tab-content active">
+      <p class="sub">Elige la empresa activa, la semana de menú, la fecha de inicio y el conduce inicial. Se generarán los Word correspondientes.</p>
+
+      <div class="field">
+        <label for="empresaActiva">Empresa para Conduce</label>
+        <select id="empresaActiva" onchange="actualizarInfoEmpresaSeleccionada()"></select>
+      </div>
+
+      <div class="field">
+        <label for="semana">Semana de menú</label>
+        <select id="semana">
+          <option value="I">Semana I</option>
+          <option value="II">Semana II</option>
+          <option value="III">Semana III</option>
+          <option value="IV">Semana IV</option>
+        </select>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="fechaLunes">Fecha del lunes</label>
+          <input type="date" id="fechaLunes">
+        </div>
+        <div class="field">
+          <label for="conduceInicial">Conduce inicial</label>
+          <input type="number" id="conduceInicial" placeholder="Ej. 534">
+        </div>
+      </div>
+
+      <!-- SECCIÓN DÍAS SIN CLASE -->
+      <div id="diasSinClaseSection" class="dias-sin-clase" style="display:none;">
+        <div class="dsc-header">
+          <div>
+            <h3 class="dsc-title">Días sin clase</h3>
+            <p class="dsc-sub">Desmarca las casillas que deseas omitir para cada centro.</p>
+          </div>
+          <div class="dsc-actions">
+            <button type="button" class="btn-sm btn-secondary" onclick="marcarTodosDias(true)">✔ Marcar todos</button>
+            <button type="button" class="btn-sm btn-secondary" onclick="marcarTodosDias(false)">✖ Desmarcar todos</button>
+          </div>
+        </div>
+        <div class="dsc-grid-wrapper">
+          <table class="dsc-grid" id="tablaDiasSinClase"></table>
+        </div>
+      </div>
+
+      <button id="btnGenerar">Generar semana</button>
+
+      <div class="preview" id="preview">
+        <h2>Resumen de la semana</h2>
+        <table class="p" id="tablaPreview"></table>
+        <div class="downloads" id="downloads"></div>
+        <p class="note">Cada archivo trae 5 páginas (una por conduce). Ábrelos con Microsoft Word — el formato replica el conduce original.</p>
+      </div>
+    </div>
+
+    <!-- TAB FACTURA GUBERNAMENTAL -->
+    <div id="tabFactura" class="tab-content">
+      <p class="sub">Genera una Factura Gubernamental mensual basada en los conduces generados de la empresa seleccionada.</p>
+
+      <div class="fact-grid-2col">
+        <div class="field">
+          <label for="facturaEmpresaSelect">Empresa</label>
+          <select id="facturaEmpresaSelect" onchange="alCambiarDatosFactura()"></select>
+        </div>
+        <div class="fact-periodo-row">
+          <div class="field">
+            <label for="facturaMes">Mes de facturación</label>
+            <select id="facturaMes" onchange="alCambiarDatosFactura()"></select>
+          </div>
+          <div class="field">
+            <label for="facturaAnio">Año</label>
+            <select id="facturaAnio" onchange="alCambiarDatosFactura()"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="config-section" style="margin-top: 24px; background: linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%);">
+        <h3 class="rel-seccion-titulo" style="margin-top:0;">Datos de la Factura</h3>
+        <div class="fact-datos-grid">
+          <div class="field">
+            <label for="factValidoHasta">VÁLIDO HASTA:</label>
+            <input type="date" id="factValidoHasta">
+          </div>
+          <div class="field">
+            <label for="factNcf">NCF:</label>
+            <input type="text" id="factNcf" placeholder="Ej. B0100000000">
+          </div>
+          <div class="field">
+            <label for="factNo">FACTURA NO.:</label>
+            <input type="text" id="factNo" placeholder="Ej. 01">
+          </div>
+          <div class="field">
+            <label for="factFecha">FECHA:</label>
+            <input type="date" id="factFecha">
+          </div>
+        </div>
+        <div class="fact-datos-grid" style="margin-top: 14px;">
+          <div class="field">
+            <label>Precio por ración (sin ITBIS): RD$</label>
+            <input type="number" step="0.01" min="0" id="factPrecioRacion" value="60.41" onchange="alCambiarDatosFactura()">
+          </div>
+          <div class="field">
+            <label>% ITBIS:</label>
+            <input type="number" step="0.01" min="0" max="100" id="factItbisPct" value="18" onchange="alCambiarDatosFactura()">
+          </div>
+        </div>
+      </div>
+
+      <div id="facturaSinDatos" style="display:none;" class="empty-state" style="margin-top:20px;">
+        <p class="empty-icon">📭</p>
+        <p class="empty-title">No hay conduces generados para este mes.</p>
+        <p class="empty-sub">Primero genera conduces de este periodo en la pestaña <b>Generador</b>.</p>
+      </div>
+
+      <div id="facturaPreview" style="display:none; margin-top: 24px;">
+        <div class="config-section" style="background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);">
+          <h3 class="rel-seccion-titulo" style="margin-top:0;">Resumen de la Factura</h3>
+
+          <table class="fact-info-table" style="width:100%; border-collapse:collapse;">
+            <tr>
+              <td style="width:40%; padding:8px 4px; font-weight:700;">CLIENTE:</td>
+              <td style="padding:8px 4px;">INSTITUTO NACIONAL DE BIENESTAR ESTUDIANTIL</td>
+            </tr>
+            <tr>
+              <td style="width:40%; padding:8px 4px; font-weight:700;">RNC:</td>
+              <td style="padding:8px 4px;">401-50561-4</td>
+            </tr>
+            <tr>
+              <td style="width:40%; padding:8px 4px; font-weight:700;">PERIODO DE FACTURACIÓN:</td>
+              <td id="factPeriodo" style="padding:8px 4px; font-weight:600; color:var(--primary-dark);">—</td>
+            </tr>
+            <tr>
+              <td style="width:40%; padding:8px 4px; font-weight:700;">CANTIDAD DE CONDUCES:</td>
+              <td id="factConduceInfo" style="padding:8px 4px; font-weight:600; color:var(--primary-dark);">—</td>
+            </tr>
+          </table>
+
+          <div style="margin-top:20px;">
+            <table class="rel-tabla fact-rel-tabla" id="factTablaResumen">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">PRODUCTO</th>
+                  <th style="text-align:center;">CANTIDAD</th>
+                  <th style="text-align:center;">PRECIO S/ITBIS</th>
+                  <th style="text-align:right;">VALOR RD$</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:600; color:var(--ink);">CANTIDAD DE RACIONES</td>
+                  <td id="factCantRaciones" style="text-align:center; font-family:'Consolas','Courier New',monospace; font-weight:700; color:var(--primary-dark); font-size:15px;">0</td>
+                  <td id="factPrecioMostrado" style="text-align:center; font-weight:600;">60.41</td>
+                  <td id="factSubtotalMostrado" style="font-weight:700; font-size:16px;">0.00</td>
+                </tr>
+                <tr>
+                  <td>&nbsp;</td><td style="text-align:center;">&nbsp;</td><td style="text-align:center;">&nbsp;</td><td>&nbsp;</td>
+                </tr>
+                <tr>
+                  <td>&nbsp;</td><td style="text-align:center;">&nbsp;</td><td style="text-align:center;">&nbsp;</td><td>&nbsp;</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="fact-totales-box">
+            <div class="fact-total-row">
+              <span class="fact-total-label">SUB TOTAL</span>
+              <span id="factSubtotalFinal" class="fact-total-value">0.00</span>
+            </div>
+            <div class="fact-total-row">
+              <span class="fact-total-label">ITBIS</span>
+              <span id="factItbisFinal" class="fact-total-value">0.00</span>
+            </div>
+            <div class="fact-total-row fact-total-row-final">
+              <span class="fact-total-label">TOTAL</span>
+              <span id="factTotalFinal" class="fact-total-value fact-total-value-final">0.00</span>
+            </div>
+          </div>
+
+          <div class="fact-btn-row" style="margin-top:24px;">
+            <button type="button" class="btn btn-print fact-btn-download" onclick="descargarFacturaWord()">🖨️ Generar Factura / Word</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB RELACIÓN DE CONDUCES -->
+    <div id="tabRelacion" class="tab-content">
+      <p class="sub">Selecciona una empresa para visualizar la relación de conduces generados, tanto general como por cada centro educativo.</p>
+
+      <div class="field">
+        <label for="relacionEmpresaSelect">Empresa</label>
+        <select id="relacionEmpresaSelect" onchange="alCambiarEmpresaRelacion()"></select>
+      </div>
+
+      <div id="relacionVacia" style="display:none;" class="empty-state">
+        <p class="empty-icon">📭</p>
+        <p class="empty-title">No hay conduces generados para esta empresa.</p>
+        <p class="empty-sub">Primero genera una semana de conduces desde la pestaña <b>Generador</b>.</p>
+      </div>
+
+      <div id="relacionContenido" style="display:none;">
+        <div class="rel-opciones">
+          <h3 class="rel-seccion-titulo">Relación General</h3>
+          <div class="rel-opciones-grid">
+            <button type="button" class="btn-rel btn-rel-general" onclick="mostrarRelacionGeneral()">
+              <span class="btn-rel-icon">📋</span>
+              <span>Relación de Conduces General</span>
+              <small class="btn-rel-sub">Todos los centros ordenados por No. de Conduce</small>
+            </button>
+          </div>
+
+          <h3 class="rel-seccion-titulo">Relación por Centro Educativo</h3>
+          <div id="relOpcionesCentros" class="rel-opciones-grid"></div>
+        </div>
+
+        <div class="rel-visor" id="relVisor" style="display:none;">
+          <div class="rel-visor-header">
+            <div>
+              <h3 id="relTitulo" class="rel-visor-titulo">Relación</h3>
+              <p id="relSubtitulo" class="rel-visor-sub"></p>
+            </div>
+            <div class="rel-visor-acciones">
+              <span id="relCantidad" class="rel-cantidad"></span>
+              <button type="button" class="btn-sm btn-print" onclick="imprimirRelacion()">🖨️ Imprimir / Word</button>
+              <button type="button" class="btn-sm btn-secondary" onclick="cerrarRelacion()">Cerrar</button>
+            </div>
+          </div>
+          <div class="rel-tabla-wrapper">
+            <table class="rel-tabla" id="relTabla">
+              <thead>
+                <tr>
+                  <th style="width:16%;">FECHA</th>
+                  <th style="width:18%;">NO. DE CONDUCE</th>
+                  <th style="width:43%;">CÓDIGO Y NOMBRE DEL CENTRO EDUCATIVO</th>
+                  <th style="width:13%; text-align:right;">CANTIDAD DE RACIONES</th>
+                  <th style="width:10%; text-align:center;">ACCIONES</th>
+                </tr>
+              </thead>
+              <tbody id="relTablaBody"></tbody>
+              <tfoot id="relTablaFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB CONFIGURACIÓN -->
+    <div id="tabConfiguracion" class="tab-content">
+      <p class="sub">Gestiona las empresas emisoras y los centros educativos asociados a cada una.</p>
+
+      <!-- SECCIÓN EMPRESAS -->
+      <div class="config-section">
+        <h3>1. Empresas Emisoras</h3>
+        <div style="display:flex; gap:8px;">
+          <select id="configEmpresaSelect" onchange="alCambiarEmpresaConfig()" style="flex:1;"></select>
+          <button class="btn-sm" onclick="mostrarFormularioEmpresa(true)" style="width:auto; margin-top:0;">+ Nueva</button>
+          <button id="btnEditEmpresa" class="btn-sm btn-secondary" onclick="editarEmpresaActiva()" style="width:auto; margin-top:0;">Editar</button>
+          <button id="btnDeleteEmpresa" class="btn-sm btn-danger" onclick="eliminarEmpresaActiva()" style="width:auto; margin-top:0;">Eliminar</button>
+        </div>
+
+        <!-- FORMULARIO EMPRESA -->
+        <div id="formEmpresa" class="dynamic-form" style="display:none;">
+          <input type="hidden" id="empresaId">
+          <h4 id="tituloFormEmpresa" style="margin-top:0; font-family:Arial, sans-serif; color:var(--teal);">Añadir Empresa</h4>
+          <div class="field">
+            <label for="empresaNombre">Nombre de la Empresa</label>
+            <input type="text" id="empresaNombre" placeholder="Ej. GABRIEL TOBIAS PEREYRA">
+          </div>
+          <div class="field">
+            <label for="empresaDireccion">Dirección Completa</label>
+            <input type="text" id="empresaDireccion" placeholder="Ej. Calle La Altagracia No. 34...">
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="empresaTelefono">Teléfono(s)</label>
+              <input type="text" id="empresaTelefono" placeholder="Ej. 829-936-7793 / 829-772-5085">
+            </div>
+            <div class="field">
+              <label for="empresaRnc">RNC</label>
+              <input type="text" id="empresaRnc" placeholder="Ej. 010-0019242-5">
+            </div>
+          </div>
+          <div class="field">
+            <label for="empresaGerente">Nombre del Gerente General (para Facturas)</label>
+            <input type="text" id="empresaGerente" placeholder="Ej. GABRIEL TOBIAS PEREYRA">
+          </div>
+          <div class="field">
+            <label for="empresaColor">Color de la Empresa (para Documentos Word)</label>
+            <div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
+              <input type="color" id="empresaColor" value="#1f5c6b" style="width:56px; height:40px; border:1.5px solid var(--line-strong); border-radius:8px; padding:3px; cursor:pointer; background:var(--surface);">
+              <span style="font-size:13px; color:var(--gray-dark);">Este color se usará en el encabezado y las tablas de todos los documentos Word (conduces, relación y facturas) generados para esta empresa.</span>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-sm btn-success" onclick="guardarEmpresa()">Guardar</button>
+            <button class="btn-sm btn-secondary" onclick="mostrarFormularioEmpresa(false)">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN CENTROS EDUCATIVOS -->
+      <div id="seccionCentros" class="config-section" style="display:none;">
+        <h3>2. Centros Educativos de: <span id="nombreEmpresaSeleccionada" style="color:var(--accent);"></span></h3>
+        <button class="btn-sm btn-success" onclick="mostrarFormularioCentro(true)" style="margin-bottom:10px;">+ Añadir Centro</button>
+
+        <div class="list-container" id="listaCentros">
+          <!-- Elementos cargados dinámicamente -->
+        </div>
+
+        <!-- FORMULARIO CENTRO -->
+        <div id="formCentro" class="dynamic-form" style="display:none;">
+          <input type="hidden" id="centroId">
+          <h4 id="tituloFormCentro" style="margin-top:0; font-family:Arial, sans-serif; color:var(--teal);">Añadir Centro Educativo</h4>
+          <div class="field">
+            <label for="centroNombre">Nombre del Centro Educativo</label>
+            <input type="text" id="centroNombre" placeholder="Ej. MATANZAS">
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="centroDirector">Director/a del Centro</label>
+              <input type="text" id="centroDirector" placeholder="Ej. SONIA BELTRE">
+            </div>
+            <div class="field">
+              <label for="centroDireccion">Dirección</label>
+              <input type="text" id="centroDireccion" placeholder="Ej. C/ SALOMON SANZ No. 21">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="centroProvincia">Provincia o Municipio</label>
+              <input type="text" id="centroProvincia" placeholder="Ej. MATANZAS, PERAVIA, REP. DOM.">
+            </div>
+            <div class="field">
+              <label for="centroCodigo">Código de Centro</label>
+              <input type="text" id="centroCodigo" placeholder="Ej. 07513">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="centroTelefono">Teléfono</label>
+              <input type="text" id="centroTelefono" placeholder="Ej. (809)-395-8560">
+            </div>
+            <div class="field">
+              <label for="centroRegion">Región/Distrito</label>
+              <input type="text" id="centroRegion" placeholder="Ej. 03-04">
+            </div>
+            <div class="field">
+              <label for="centroRaciones">Raciones Entregadas</label>
+              <input type="number" id="centroRaciones" placeholder="Ej. 170">
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-sm btn-success" onclick="guardarCentro()">Guardar</button>
+            <button class="btn-sm btn-secondary" onclick="mostrarFormularioCentro(false)">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 3: MENÚS SEMANALES -->
+      <div class="config-section" style="margin-top: 32px;">
+        <h3>3. Menús Semanales de Almuerzo Escolar</h3>
+        <p class="sub" style="margin-bottom: 16px;">Selecciona una semana y haz clic en editar para personalizar el menú y su complemento en la tabla calendario.</p>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;">
+          <div class="menu-semanas-nav" style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btnSemana_I" class="btn-semana active" onclick="cambiarSemanaEditor('I')">📅 Semana I</button>
+            <button type="button" id="btnSemana_II" class="btn-semana" onclick="cambiarSemanaEditor('II')">📅 Semana II</button>
+            <button type="button" id="btnSemana_III" class="btn-semana" onclick="cambiarSemanaEditor('III')">📅 Semana III</button>
+            <button type="button" id="btnSemana_IV" class="btn-semana" onclick="cambiarSemanaEditor('IV')">📅 Semana IV</button>
+          </div>
+          <button type="button" class="btn-sm btn-secondary" onclick="restablecerMenusDefault()" style="margin-left: auto; width: auto; margin-top:0;">🔄 Restablecer Menús por Defecto</button>
+        </div>
+
+        <div class="menu-calendario-grid" id="menuCalendarioGrid">
+          <!-- Carga dinámica de los 5 días -->
+        </div>
+
+        <!-- FORMULARIO EDITAR DÍA -->
+        <div id="formEditorDia" class="dynamic-form" style="display:none; margin-top: 24px;">
+          <input type="hidden" id="editSemanaVal">
+          <input type="hidden" id="editDiaIndexVal">
+          <h4 id="tituloFormEditorDia" style="margin-top:0; font-family:'Segoe UI', sans-serif; color:var(--primary); font-size:16px;">Editar Menú del Día</h4>
+          
+          <div class="field">
+            <label for="editMenuText">Plato Principal / Componentes del Menú</label>
+            <input type="text" id="editMenuText" placeholder="Ej. Mangú de plátano verde / Tuna con vegetales (Ver recetario)">
+            <small style="color:var(--gray-dark); font-size:12px; margin-top:4px; display:block;">Si hay varios componentes, sepáralos con barra diagonal (<b>/</b>).</small>
+          </div>
+          
+          <div class="field" style="margin-top: 14px;">
+            <label for="editComplementoText">Complemento (Fruta o Lácteo)</label>
+            <input type="text" id="editComplementoText" placeholder="Ej. Preparado lácteo ó 1 guineo maduro">
+          </div>
+
+          <div class="btn-group" style="margin-top: 18px;">
+            <button type="button" class="btn-sm btn-success" onclick="guardarMenuDia()">Guardar Cambios</button>
+            <button type="button" class="btn-sm btn-secondary" onclick="cerrarEditorDia()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = "conduces_database";
+    const HISTORIAL_KEY = "conduces_historial";
+    const SEED_DATA = [
+      {
+        id: "empresa_default_1",
+        nombre: "GABRIEL TOBIAS PEREYRA",
+        direccion: "Calle La Altagracia No. 34, Municipio de Las Yayas, Azua, Rep. Dom.",
+        telefono: "829-936-7793 / 829-772-5085",
+        rnc: "010-0019242-5",
+        gerenteGeneral: "GABRIEL TOBIAS PEREYRA",
+        centros: [
+          {
+            id: "centro_default_1",
+            centroEducativo: "DEMETRIO RAMÍREZ",
+            director: "PLUTARCO CASTILLO",
+            direccion: "ORÉGANO GRANDE",
+            provinciaMunicipio: "LAS YAYAS DE VIAJAMA, AZUA",
+            codigoCentro: "00468",
+            telefono: "(829) 343-6900",
+            regionDistrito: "03-02",
+            raciones: "150",
+            archivo: "conduce_centro1_demetrio_ramirez"
+          },
+          {
+            id: "centro_default_2",
+            centroEducativo: "MATANZAS",
+            director: "SONIA BELTRE",
+            direccion: "C/ SALOMON SANZ No. 21",
+            provinciaMunicipio: "MATANZAS, PERAVIA, REP. DOM.",
+            codigoCentro: "07513",
+            telefono: "(809)-395-8560",
+            regionDistrito: "03-04",
+            raciones: "170",
+            archivo: "conduce_centro2_matanzas"
+          }
+        ]
+      }
+    ];
+
+    let db = [];
+    let historial = [];
+
+    // CARGAR BASE DE DATOS DESDE ARCHIVO (VÍA PRELOAD)
+    function initDatabase() {
+      try {
+        const stored = window.electronAPI.loadDatabase();
+        if (stored && Array.isArray(stored)) {
+          db = stored;
+        } else {
+          db = JSON.parse(JSON.stringify(SEED_DATA));
+          saveDatabase();
+        }
+      } catch (e) {
+        db = JSON.parse(JSON.stringify(SEED_DATA));
+        saveDatabase();
+      }
+    }
+
+    function saveDatabase() {
+      try {
+        window.electronAPI.saveDatabase(db);
+      } catch (e) {
+        console.error('Error guardando base de datos:', e);
+      }
+    }
+
+    // ===== HISTORIAL DE CONDUCES GENERADOS =====
+    function initHistorial() {
+      try {
+        if (window.electronAPI && typeof window.electronAPI.loadHistorial === 'function') {
+          const stored = window.electronAPI.loadHistorial();
+          if (stored && Array.isArray(stored)) {
+            historial = stored;
+            return;
+          }
+        }
+      } catch (e) { /* ignore */ }
+      try {
+        const local = localStorage.getItem(HISTORIAL_KEY);
+        historial = local ? JSON.parse(local) : [];
+      } catch (e) {
+        historial = [];
+      }
+    }
+
+    function saveHistorial() {
+      try {
+        if (window.electronAPI && typeof window.electronAPI.saveHistorial === 'function') {
+          window.electronAPI.saveHistorial(historial);
+          return;
+        }
+      } catch (e) { /* ignore */ }
+      try {
+        localStorage.setItem(HISTORIAL_KEY, JSON.stringify(historial));
+      } catch (e) {
+        console.error('Error guardando historial:', e);
+      }
+    }
+
+    // NAVEGACIÓN POR PESTAÑAS
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+      cargarEmpresasDropdowns();
+
+      if (tabId === 'generador') {
+        document.getElementById('tabGenerador').classList.add('active');
+        document.getElementById('btnTabGenerador').classList.add('active');
+        actualizarInfoEmpresaSeleccionada();
+      } else if (tabId === 'relacion') {
+        document.getElementById('tabRelacion').classList.add('active');
+        document.getElementById('btnTabRelacion').classList.add('active');
+        alCambiarEmpresaRelacion();
+      } else if (tabId === 'factura') {
+        document.getElementById('tabFactura').classList.add('active');
+        document.getElementById('btnTabFactura').classList.add('active');
+        inicializarSelectsMesAnio();
+        alCambiarDatosFactura();
+      } else {
+        document.getElementById('tabConfiguracion').classList.add('active');
+        document.getElementById('btnTabConfig').classList.add('active');
+        alCambiarEmpresaConfig();
+      }
+    }
+
+    // LLENAR SELECTS DE EMPRESAS
+    function cargarEmpresasDropdowns() {
+      const selectGen = document.getElementById('empresaActiva');
+      const selectConf = document.getElementById('configEmpresaSelect');
+      const selectRel = document.getElementById('relacionEmpresaSelect');
+      const selectFact = document.getElementById('facturaEmpresaSelect');
+
+      const activeGenVal = selectGen.value;
+      const activeConfVal = selectConf.value;
+      const activeRelVal = selectRel ? selectRel.value : '';
+      const activeFactVal = selectFact ? selectFact.value : '';
+
+      selectGen.innerHTML = '';
+      selectConf.innerHTML = '';
+      if (selectRel) selectRel.innerHTML = '';
+      if (selectFact) selectFact.innerHTML = '';
+
+      if (db.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '-- Sin Empresas --';
+        selectGen.appendChild(opt.cloneNode(true));
+        selectConf.appendChild(opt.cloneNode(true));
+        if (selectRel) selectRel.appendChild(opt.cloneNode(true));
+        if (selectFact) selectFact.appendChild(opt.cloneNode(true));
+        return;
+      }
+
+      db.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = emp.nombre;
+        selectGen.appendChild(opt.cloneNode(true));
+        selectConf.appendChild(opt.cloneNode(true));
+        if (selectRel) selectRel.appendChild(opt.cloneNode(true));
+        if (selectFact) selectFact.appendChild(opt.cloneNode(true));
+      });
+
+      // Restaurar valores previos
+      if (activeGenVal && db.find(e => e.id === activeGenVal)) {
+        selectGen.value = activeGenVal;
+      }
+      if (activeConfVal && db.find(e => e.id === activeConfVal)) {
+        selectConf.value = activeConfVal;
+      }
+      if (activeRelVal && selectRel && db.find(e => e.id === activeRelVal)) {
+        selectRel.value = activeRelVal;
+      }
+      if (activeFactVal && selectFact && db.find(e => e.id === activeFactVal)) {
+        selectFact.value = activeFactVal;
+      }
+    }
+
+    function alCambiarEmpresaConfig() {
+      const selectConf = document.getElementById('configEmpresaSelect');
+      const idSeleccionada = selectConf.value;
+
+      const btnEdit = document.getElementById('btnEditEmpresa');
+      const btnDelete = document.getElementById('btnDeleteEmpresa');
+      const seccionCentros = document.getElementById('seccionCentros');
+
+      if (!idSeleccionada) {
+        btnEdit.disabled = true;
+        btnDelete.disabled = true;
+        seccionCentros.style.display = 'none';
+        return;
+      }
+
+      btnEdit.disabled = false;
+      btnDelete.disabled = false;
+      seccionCentros.style.display = 'block';
+
+      const emp = db.find(e => e.id === idSeleccionada);
+      document.getElementById('nombreEmpresaSeleccionada').textContent = emp.nombre;
+
+      mostrarFormularioCentro(false);
+      renderListaCentros(emp);
+      renderEditorMenus();
+    }
+
+    function actualizarInfoEmpresaSeleccionada() {
+      renderDiasSinClase();
+    }
+
+    // ===== DÍAS SIN CLASE =====
+    function dscCheckId(ci, di) {
+      return `dsc_${ci}_${di}`;
+    }
+
+    function renderDiasSinClase() {
+      const section = document.getElementById('diasSinClaseSection');
+      const table = document.getElementById('tablaDiasSinClase');
+      const empId = document.getElementById('empresaActiva').value;
+      const empresa = db.find(e => e.id === empId);
+      const centros = (empresa && empresa.centros) ? empresa.centros : [];
+
+      if (!empresa || centros.length === 0) {
+        section.style.display = 'none';
+        table.innerHTML = '';
+        return;
+      }
+
+      section.style.display = 'block';
+
+      let html = '<thead><tr><th>Centro Educativo ↓ / Día →</th>';
+      DIAS.forEach(dia => {
+        html += `<th>${dia}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      centros.forEach((c, ci) => {
+        html += `<tr><td class="dsc-centro-cell" title="${c.centroEducativo}">${c.centroEducativo}</td>`;
+        DIAS.forEach((dia, di) => {
+          const id = dscCheckId(ci, di);
+          html += `<td><input type="checkbox" class="dsc-check" id="${id}" checked></td>`;
+        });
+        html += '</tr>';
+      });
+
+      html += '</tbody>';
+      table.innerHTML = html;
+    }
+
+    function marcarTodosDias(checked) {
+      document.querySelectorAll('#tablaDiasSinClase .dsc-check').forEach(cb => {
+        cb.checked = checked;
+      });
+    }
+
+    function esDiaIncluido(ci, di) {
+      const cb = document.getElementById(dscCheckId(ci, di));
+      return cb ? cb.checked : true;
+    }
+
+    // FORMULARIO Y ACCIONES EMPRESAS
+    function mostrarFormularioEmpresa(show, edicion = false) {
+      const form = document.getElementById('formEmpresa');
+      if (show) {
+        form.style.display = 'block';
+        if (!edicion) {
+          document.getElementById('tituloFormEmpresa').textContent = "Añadir Empresa";
+          document.getElementById('empresaId').value = "";
+          document.getElementById('empresaNombre').value = "";
+          document.getElementById('empresaDireccion').value = "";
+          document.getElementById('empresaTelefono').value = "";
+          document.getElementById('empresaRnc').value = "";
+          document.getElementById('empresaGerente').value = "";
+        }
+      } else {
+        form.style.display = 'none';
+      }
+    }
+
+    function editarEmpresaActiva() {
+      const id = document.getElementById('configEmpresaSelect').value;
+      const emp = db.find(e => e.id === id);
+      if (!emp) return;
+
+      document.getElementById('tituloFormEmpresa').textContent = "Editar Empresa";
+      document.getElementById('empresaId').value = emp.id;
+      document.getElementById('empresaNombre').value = emp.nombre;
+      document.getElementById('empresaDireccion').value = emp.direccion;
+      document.getElementById('empresaTelefono').value = emp.telefono;
+      document.getElementById('empresaRnc').value = emp.rnc;
+      document.getElementById('empresaGerente').value = emp.gerenteGeneral || '';
+      document.getElementById('empresaColor').value = emp.color || '#1f5c6b';
+
+      mostrarFormularioEmpresa(true, true);
+    }
+
+    function eliminarEmpresaActiva() {
+      const id = document.getElementById('configEmpresaSelect').value;
+      const emp = db.find(e => e.id === id);
+      if (!emp) return;
+
+      if (confirm(`¿Estás seguro de que deseas eliminar la empresa "${emp.nombre}" y todos sus centros asociados?`)) {
+        db = db.filter(e => e.id !== id);
+        saveDatabase();
+        cargarEmpresasDropdowns();
+        alCambiarEmpresaConfig();
+      }
+    }
+
+    function guardarEmpresa() {
+      const id = document.getElementById('empresaId').value;
+      const nombre = document.getElementById('empresaNombre').value.trim();
+      const direccion = document.getElementById('empresaDireccion').value.trim();
+      const telefono = document.getElementById('empresaTelefono').value.trim();
+      const rnc = document.getElementById('empresaRnc').value.trim();
+      const gerente = document.getElementById('empresaGerente').value.trim();
+      const color = document.getElementById('empresaColor').value || '#1f5c6b';
+
+      if (!nombre) {
+        alert("El nombre de la empresa es obligatorio.");
+        return;
+      }
+
+      if (id) {
+        // Editar
+        const emp = db.find(e => e.id === id);
+        if (emp) {
+          emp.nombre = nombre;
+          emp.direccion = direccion;
+          emp.telefono = telefono;
+          emp.rnc = rnc;
+          emp.gerenteGeneral = gerente;
+          emp.color = color;
+        }
+      } else {
+        // Nuevo
+        const nuevoId = "empresa_" + Date.now();
+        db.push({
+          id: nuevoId,
+          nombre,
+          direccion,
+          telefono,
+          rnc,
+          gerenteGeneral: gerente,
+          color,
+          centros: []
+        });
+      }
+
+      saveDatabase();
+      mostrarFormularioEmpresa(false);
+      cargarEmpresasDropdowns();
+      alCambiarEmpresaConfig();
+    }
+
+    // SECCIÓN Y ACCIONES DE CENTROS
+    function renderListaCentros(empresa) {
+      const container = document.getElementById('listaCentros');
+      container.innerHTML = '';
+
+      if (!empresa.centros || empresa.centros.length === 0) {
+        container.innerHTML = '<div style="padding:10px; color:#777; text-align:center; font-family:sans-serif; font-size:12px;">-- No hay centros educativos en esta empresa --</div>';
+        return;
+      }
+
+      empresa.centros.forEach(c => {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `
+          <div>
+            <span>${c.centroEducativo}</span> <small style="color:#777;">(Raciones: ${c.raciones})</small>
+          </div>
+          <div class="actions-row">
+            <button class="btn-sm btn-secondary" onclick="editarCentro('${c.id}')">Editar</button>
+            <button class="btn-sm btn-danger" onclick="eliminarCentro('${c.id}')">Eliminar</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function mostrarFormularioCentro(show, edicion = false) {
+      const form = document.getElementById('formCentro');
+      if (show) {
+        form.style.display = 'block';
+        if (!edicion) {
+          document.getElementById('tituloFormCentro').textContent = "Añadir Centro Educativo";
+          document.getElementById('centroId').value = "";
+          document.getElementById('centroNombre').value = "";
+          document.getElementById('centroDirector').value = "";
+          document.getElementById('centroDireccion').value = "";
+          document.getElementById('centroProvincia').value = "";
+          document.getElementById('centroCodigo').value = "";
+          document.getElementById('centroTelefono').value = "";
+          document.getElementById('centroRegion').value = "";
+          document.getElementById('centroRaciones').value = "";
+        }
+      } else {
+        form.style.display = 'none';
+      }
+    }
+
+    function editarCentro(centroId) {
+      const empId = document.getElementById('configEmpresaSelect').value;
+      const emp = db.find(e => e.id === empId);
+      if (!emp) return;
+
+      const c = emp.centros.find(x => x.id === centroId);
+      if (!c) return;
+
+      document.getElementById('tituloFormCentro').textContent = "Editar Centro Educativo";
+      document.getElementById('centroId').value = c.id;
+      document.getElementById('centroNombre').value = c.centroEducativo;
+      document.getElementById('centroDirector').value = c.director;
+      document.getElementById('centroDireccion').value = c.direccion;
+      document.getElementById('centroProvincia').value = c.provinciaMunicipio;
+      document.getElementById('centroCodigo').value = c.codigoCentro;
+      document.getElementById('centroTelefono').value = c.telefono;
+      document.getElementById('centroRegion').value = c.regionDistrito;
+      document.getElementById('centroRaciones').value = c.raciones;
+
+      mostrarFormularioCentro(true, true);
+    }
+
+    function eliminarCentro(centroId) {
+      const empId = document.getElementById('configEmpresaSelect').value;
+      const emp = db.find(e => e.id === empId);
+      if (!emp) return;
+
+      const c = emp.centros.find(x => x.id === centroId);
+      if (!c) return;
+
+      if (confirm(`¿Estás seguro de eliminar el centro "${c.centroEducativo}"?`)) {
+        emp.centros = emp.centros.filter(x => x.id !== centroId);
+        saveDatabase();
+        alCambiarEmpresaConfig();
+      }
+    }
+
+    function guardarCentro() {
+      const empId = document.getElementById('configEmpresaSelect').value;
+      const emp = db.find(e => e.id === empId);
+      if (!emp) return;
+
+      const id = document.getElementById('centroId').value;
+      const centroEducativo = document.getElementById('centroNombre').value.trim();
+      const director = document.getElementById('centroDirector').value.trim();
+      const direccion = document.getElementById('centroDireccion').value.trim();
+      const provinciaMunicipio = document.getElementById('centroProvincia').value.trim();
+      const codigoCentro = document.getElementById('centroCodigo').value.trim();
+      const telefono = document.getElementById('centroTelefono').value.trim();
+      const regionDistrito = document.getElementById('centroRegion').value.trim();
+      const raciones = document.getElementById('centroRaciones').value.trim();
+
+      if (!centroEducativo) {
+        alert("El nombre del centro es obligatorio.");
+        return;
+      }
+
+      const cleanFileName = centroEducativo.toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/(^_+|_+$)/g, '');
+      const archivo = `conduce_${cleanFileName}`;
+
+      if (id) {
+        // Editar
+        const c = emp.centros.find(x => x.id === id);
+        if (c) {
+          c.centroEducativo = centroEducativo;
+          c.director = director;
+          c.direccion = direccion;
+          c.provinciaMunicipio = provinciaMunicipio;
+          c.codigoCentro = codigoCentro;
+          c.telefono = telefono;
+          c.regionDistrito = regionDistrito;
+          c.raciones = raciones;
+          c.archivo = archivo;
+        }
+      } else {
+        // Nuevo
+        const nuevoId = "centro_" + Date.now();
+        emp.centros.push({
+          id: nuevoId,
+          centroEducativo,
+          director,
+          direccion,
+          provinciaMunicipio,
+          codigoCentro,
+          telefono,
+          regionDistrito,
+          raciones,
+          archivo
+        });
+      }
+
+      saveDatabase();
+      mostrarFormularioCentro(false);
+      alCambiarEmpresaConfig();
+    }
+
+    // MENÚS Y LÓGICA DE DÍAS
+    const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+
+    const MENUS_DEFAULT = {
+      I: [
+        { menu: "Avena con preparado lácteo (Ver recetario)", complemento: "1 guineo maduro" },
+        { menu: "Mangú de plátano verde / Tuna con vegetales (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Guineo verde hervido / Huevos revueltos con tomates, ajíes y cebolla picadita (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Mangú de plátano verde / Sardina guisada (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Guineo verde hervido / Bacalao con ajíes, tomate y cebolla (Ver recetario)", complemento: "Preparado lácteo" },
+      ],
+      II: [
+        { menu: "Avena con preparado lácteo (Ver recetario)", complemento: "1 guineo maduro" },
+        { menu: "Mangú de plátano verde / Bacalao con ajíes, tomate y cebolla (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Avena con preparado lácteo (Ver recetario)", complemento: "1 guineo maduro" },
+        { menu: "Guineo verde hervido / Tuna con vegetales (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Mangú de plátano verde / Huevos revueltos con tomates, ajíes y cebolla picadita (Ver recetario)", complemento: "Preparado lácteo" },
+      ],
+      III: [
+        { menu: "Avena con preparado lácteo (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Mangú de plátano verde / Huevos revueltos con tomates, ajíes y cebolla picadita (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Guineo verde hervido / Sardina guisada (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Mangú de plátano verde / Tuna con vegetales (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Guineo verde hervido / Huevos revueltos con tomates, ajíes y cebolla picadita (Ver recetario)", complemento: "Preparado lácteo" },
+      ],
+      IV: [
+        { menu: "Avena con preparado lácteo (Ver recetario)", complemento: "1 guineo maduro" },
+        { menu: "Mangú de plátano verde / Bacalao con ajíes, tomate y cebolla (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Avena con preparado lácteo (Ver recetario)", complemento: "1 guineo maduro" },
+        { menu: "Guineo verde hervido / Tuna con vegetales (Ver recetario)", complemento: "Preparado lácteo" },
+        { menu: "Mangú de plátano verde / Huevos revueltos con tomates, ajíes y cebolla picadita (Ver recetario)", complemento: "Preparado lácteo" },
+      ]
+    };
+
+    let menus = JSON.parse(JSON.stringify(MENUS_DEFAULT));
+    let semanaEditorActual = 'I';
+
+    function initMenus() {
+      try {
+        if (window.electronAPI && typeof window.electronAPI.loadMenus === 'function') {
+          const stored = window.electronAPI.loadMenus();
+          if (stored && typeof stored === 'object' && stored.I) {
+            menus = stored;
+            return;
+          }
+        }
+      } catch (e) { /* ignore */ }
+      try {
+        const local = localStorage.getItem('conduces_menus');
+        if (local) {
+          menus = JSON.parse(local);
+        }
+      } catch (e) {
+        menus = JSON.parse(JSON.stringify(MENUS_DEFAULT));
+      }
+    }
+
+    function saveMenus() {
+      try {
+        if (window.electronAPI && typeof window.electronAPI.saveMenus === 'function') {
+          window.electronAPI.saveMenus(menus);
+        }
+      } catch (e) { /* ignore */ }
+      try {
+        localStorage.setItem('conduces_menus', JSON.stringify(menus));
+      } catch (e) {
+        console.error('Error guardando menús:', e);
+      }
+    }
+
+    function cambiarSemanaEditor(semana) {
+      semanaEditorActual = semana;
+      ['I','II','III','IV'].forEach(s => {
+        const btn = document.getElementById(`btnSemana_${s}`);
+        if (btn) {
+          if (s === semana) btn.classList.add('active');
+          else btn.classList.remove('active');
+        }
+      });
+      cerrarEditorDia();
+      renderEditorMenus(semana);
+    }
+
+    function renderEditorMenus(semana = semanaEditorActual) {
+      const container = document.getElementById('menuCalendarioGrid');
+      if (!container) return;
+
+      const lista = menus[semana] || [];
+      let html = '';
+
+      DIAS.forEach((diaNombre, idx) => {
+        const item = lista[idx] || { menu: '', complemento: '' };
+        html += `
+          <div class="dia-card">
+            <div class="dia-card-header">
+              <span class="dia-nombre">${diaNombre}</span>
+              <span class="dia-badge">Día ${idx + 1}</span>
+            </div>
+            <div class="dia-menu-body">
+              <div class="dia-menu-label">Plato Principal</div>
+              <div class="dia-menu-plato">${escaparHTML(item.menu || 'Sin definir')}</div>
+              <div class="dia-menu-label" style="margin-top:8px;">Complemento</div>
+              <div class="dia-menu-comp">🍊 ${escaparHTML(item.complemento || 'N/A')}</div>
+            </div>
+            <button type="button" class="btn-sm btn-secondary btn-edit-dia" onclick="abrirEditorDia('${semana}', ${idx})">✏️ Editar ${diaNombre}</button>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function abrirEditorDia(semana, index) {
+      const item = (menus[semana] || [])[index];
+      if (!item) return;
+
+      document.getElementById('editSemanaVal').value = semana;
+      document.getElementById('editDiaIndexVal').value = index;
+      document.getElementById('editMenuText').value = item.menu || '';
+      document.getElementById('editComplementoText').value = item.complemento || '';
+      document.getElementById('tituloFormEditorDia').textContent = `Editar Menú del ${DIAS[index]} — Semana ${semana}`;
+
+      const form = document.getElementById('formEditorDia');
+      if (form) {
+        form.style.display = 'block';
+        setTimeout(() => {
+          form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          document.getElementById('editMenuText').focus();
+        }, 50);
+      }
+    }
+
+    function cerrarEditorDia() {
+      const form = document.getElementById('formEditorDia');
+      if (form) form.style.display = 'none';
+    }
+
+    function guardarMenuDia() {
+      const semana = document.getElementById('editSemanaVal').value;
+      const index = parseInt(document.getElementById('editDiaIndexVal').value, 10);
+      const nuevoMenu = document.getElementById('editMenuText').value.trim();
+      const nuevoComp = document.getElementById('editComplementoText').value.trim();
+
+      if (!nuevoMenu) {
+        alert('El menú del plato principal no puede estar vacío.');
+        return;
+      }
+
+      if (menus[semana] && menus[semana][index]) {
+        menus[semana][index] = {
+          menu: nuevoMenu,
+          complemento: nuevoComp || 'N/A'
+        };
+        saveMenus();
+        renderEditorMenus(semana);
+        cerrarEditorDia();
+      }
+    }
+
+    function restablecerMenusDefault() {
+      if (confirm('¿Deseas restablecer todos los menús semanales a sus valores predeterminados?')) {
+        menus = JSON.parse(JSON.stringify(MENUS_DEFAULT));
+        saveMenus();
+        renderEditorMenus(semanaEditorActual);
+        cerrarEditorDia();
+      }
+    }
+
+    function menuItems(entry) {
+      const partes = entry.menu.split("/").map(s => s.trim());
+      return [...partes, entry.complemento];
+    }
+
+    function fmtDMY(d) {
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = d.getFullYear();
+      return `${dd}/${mm}/${yy}`;
+    }
+
+    function pad5(n) { return String(n).padStart(5, "0"); }
+
+    // GENERAR CONTENIDO DE LA PÁGINA (CON DATOS DINÁMICOS DE LA EMPRESA)
+    function paginaHTML(empresa, centro, conduceNo, fechaStr, items) {
+      let filasHtml = "";
+      for (let i = 1; i < 5; i++) {
+        const val = items[i] || "&nbsp;";
+        filasHtml += `<tr style="height:11pt;"><td style="border:1px solid #000;padding:0px 8px;text-align:center;line-height:1.0;height:11pt;font-size:10.5pt;">${val}</td></tr>`;
+      }
+
+      const _colorDoc = empresa.color || '#1f5c6b';
+      return `
+  <div style="font-family:'Times New Roman',serif; font-size:11pt; line-height:1.1;">
+    <p style="text-align:center;margin:0;color:${_colorDoc};font-weight:bold;font-size:20pt;text-transform:uppercase;">${empresa.nombre}</p>
+    <p style="text-align:center;margin:2px 0 0;font-weight:bold;font-size:10pt;">${empresa.direccion}</p>
+    <p style="text-align:center;margin:2px 0 0;font-weight:bold;font-size:10pt;">TEL.: ${empresa.telefono}</p>
+    <p style="text-align:center;margin:2px 0 10px;font-weight:bold;font-size:10pt;">RNC ${empresa.rnc}</p>
+    
+    <div style="text-align:right;margin:10px 0 12px;font-weight:bold;font-size:11pt;">
+      <p style="margin:0 0 3px;">CONDUCE NO. ${pad5(conduceNo)}</p>
+      <p style="margin:0;">FECHA: ${fechaStr}</p>
+    </div>
+
+    <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:10pt;">
+      <tr>
+        <td style="width:58%;vertical-align:top;padding:0 10px 0 0;line-height:1.4;">
+          <p style="margin:0 0 4px;"><b>CENTRO EDUCATIVO:</b> ${centro.centroEducativo}</p>
+          <p style="margin:0 0 4px;"><b>DIRECTOR/A DEL CENTRO:</b> ${centro.director}</p>
+          <p style="margin:0 0 4px;"><b>DIRECCIÓN:</b> ${centro.direccion}</p>
+          <p style="margin:0;"><b>PROVINCIA O MUNICIPIO:</b> ${centro.provinciaMunicipio}</p>
+        </td>
+        <td style="width:42%;vertical-align:top;padding:0;line-height:1.4;text-align:right;">
+          <p style="margin:0 0 4px;"><b>CÓDIGO CENTRO:</b> ${centro.codigoCentro}</p>
+          <p style="margin:0 0 4px;"><b>TELÉFONO:</b> ${centro.telefono}</p>
+          <p style="margin:0 0 4px;">&nbsp;</p>
+          <p style="margin:0;"><b>REGIÓN/DISTRITO:</b> ${centro.regionDistrito}</p>
+        </td>
+      </tr>
+    </table>
+
+    <p style="text-align:center;font-weight:bold;margin:12px 0 8px;font-size:10.5pt;text-transform:uppercase;">DETALLE DE LAS RACIONES ENTREGADAS Y RECIBIDAS</p>
+
+    <table style="width:100%;border-collapse:collapse;font-size:10.5pt;margin-bottom:12px;line-height:1.0;">
+      <tr style="height:12pt;">
+        <td style="border:1px solid #000;background:${_colorDoc};width:25%;padding:1px 5px;height:12pt;">&nbsp;</td>
+        <td style="border:1px solid #000;background:${_colorDoc};color:#fff;font-weight:bold;text-align:center;padding:1px 5px;height:12pt;">DESCRIPCIÓN DE RACIONES</td>
+        <td style="border:1px solid #000;background:${_colorDoc};color:#fff;font-weight:bold;text-align:center;width:15%;padding:1px 5px;height:12pt;">CANTIDAD</td>
+      </tr>
+      <tr style="height:11pt;">
+        <td rowspan="5" style="border:1px solid #000;text-align:center;font-weight:bold;vertical-align:middle;padding:1px 5px;font-size:9.5pt;line-height:1.0;height:11pt;">RACIONES DEL<br>ALMUERZO ESCOLAR</td>
+        <td style="border:1px solid #000;text-align:center;padding:0px 8px;font-weight:bold;line-height:1.0;height:11pt;font-size:10.5pt;">${items[0] || '&nbsp;'}</td>
+        <td rowspan="5" style="border:1px solid #000;text-align:center;font-weight:bold;font-size:13pt;vertical-align:middle;padding:1px 5px;line-height:1.0;height:11pt;">${centro.raciones}</td>
+      </tr>
+      ${filasHtml}
+    </table>
+
+    <table style="width:100%;border-collapse:collapse;margin-top:15px;margin-bottom:10px;font-size:11pt;">
+      <tr>
+        <td style="font-weight:bold;width:100%;padding-bottom:0px;">OBSERVACIONES:</td>
+      </tr>
+      <tr>
+        <td style="border-bottom:1px solid #000;height:20px;">&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="border-bottom:1px solid #000;height:20px;">&nbsp;</td>
+      </tr>
+    </table>
+
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+
+    <table style="width:100%;border-collapse:collapse;margin-top:10px;">
+      <tr>
+        <td style="width:40%;vertical-align:bottom;padding-bottom:5px;">
+          <div style="border-top:1.5pt solid #000;width:90%;text-align:center;padding-top:4px;font-weight:bold;font-size:10pt;">
+            FIRMA Y SELLO DEL SUPLIDOR
+          </div>
+        </td>
+        <td style="width:60%;padding-left:80px;">
+          <p style="margin:0 0 6px;font-weight:bold;font-size:11pt;text-decoration:underline;">RECIBIDO POR:</p>
+          
+          <table style="width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:4px;">
+            <tr style="height:20px;">
+              <td style="font-weight:bold;white-space:nowrap;vertical-align:bottom;padding-bottom:2px;padding-right:5px;width:1%;">NOMBRE:</td>
+              <td style="border-bottom:1px solid #000;vertical-align:bottom;">&nbsp;</td>
+            </tr>
+          </table>
+          <table style="width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:4px;">
+            <tr style="height:20px;">
+              <td style="font-weight:bold;white-space:nowrap;vertical-align:bottom;padding-bottom:2px;padding-right:5px;width:1%;">FECHA RECEPCIÓN:</td>
+              <td style="border-bottom:1px solid #000;vertical-align:bottom;">&nbsp;</td>
+            </tr>
+          </table>
+          <table style="width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:4px;">
+            <tr style="height:20px;">
+              <td style="font-weight:bold;white-space:nowrap;vertical-align:bottom;padding-bottom:2px;padding-right:5px;width:1%;">HORA DE RECEPCIÓN:</td>
+              <td style="border-bottom:1px solid #000;vertical-align:bottom;">&nbsp;</td>
+            </tr>
+          </table>
+
+          <p style="margin:60px 0 0;font-weight:bold;font-size:10pt;text-align:center;">SELLO DEL CENTRO</p>
+        </td>
+      </tr>
+    </table>
+  </div>`;
+    }
+
+    function documentoWord(centro, paginasHTML) {
+      return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<!--[if gte mso 9]>
+<xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml>
+<![endif]-->
+<style>
+  @page { size: 8.5in 11in; margin: 0.5in 0.6in; }
+  p { margin: 0; padding: 0; }
+</style>
+</head>
+<body>
+${paginasHTML}
+</body>
+</html>`;
+    }
+
+    function descargar(nombre, contenido) {
+      const blob = new Blob(['\ufeff', contenido], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombre;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // BOTÓN GENERAR CONDUCES
+    document.getElementById('btnGenerar').addEventListener('click', () => {
+      const empId = document.getElementById('empresaActiva').value;
+      const empresa = db.find(e => e.id === empId);
+
+      if (!empresa) {
+        alert('Por favor, selecciona o crea una empresa primero.');
+        return;
+      }
+
+      const centros = empresa.centros || [];
+      if (centros.length === 0) {
+        alert('La empresa seleccionada no tiene centros educativos registrados. Agrega al menos uno en Configuración.');
+        return;
+      }
+
+      const semana = document.getElementById('semana').value;
+      const fechaVal = document.getElementById('fechaLunes').value;
+      const conduceVal = document.getElementById('conduceInicial').value;
+
+      if (!fechaVal || !conduceVal) {
+        alert('Completa la fecha del lunes y el conduce inicial.');
+        return;
+      }
+
+      const [y, m, d] = fechaVal.split('-').map(Number);
+      const lunes = new Date(y, m - 1, d);
+      const conduceInicial = parseInt(conduceVal, 10);
+      const menuSemana = menus[semana];
+
+      let totalIncluidos = 0;
+      DIAS.forEach((_, di) => {
+        centros.forEach((_, ci) => {
+          if (esDiaIncluido(ci, di)) totalIncluidos++;
+        });
+      });
+      if (totalIncluidos === 0) {
+        alert('No has marcado ningún día para generar. Marca al menos una casilla.');
+        return;
+      }
+
+      // Validar duplicados en historial (fechas y números de conduce)
+      const conducesExistentesEmpresa = [];
+      historial.forEach(lote => {
+        if (lote && lote.empresaId === empresa.id && Array.isArray(lote.registros)) {
+          conducesExistentesEmpresa.push(...lote.registros);
+        }
+      });
+
+      let conduceActualCheck = conduceInicial;
+      const conducesDuplicados = [];
+      const fechasCentroDuplicadas = [];
+
+      DIAS.forEach((dia, di) => {
+        const fecha = new Date(lunes);
+        fecha.setDate(lunes.getDate() + di);
+        const fechaStr = fmtDMY(fecha);
+
+        centros.forEach((c, ci) => {
+          if (esDiaIncluido(ci, di)) {
+            // Check si la fecha ya fue generada para este centro y empresa
+            const fechaRepetida = conducesExistentesEmpresa.find(r => r.centroId === c.id && r.fechaStr === fechaStr);
+            if (fechaRepetida) {
+              fechasCentroDuplicadas.push({ fechaStr, centroNombre: c.centroEducativo, conduceExistenteNo: fechaRepetida.conduceNo });
+            }
+
+            // Check si el número de conduce ya existe para esta empresa
+            const conduceRepetido = conducesExistentesEmpresa.find(r => Number(r.conduceNo) === Number(conduceActualCheck));
+            if (conduceRepetido) {
+              conducesDuplicados.push({ conduceNo: conduceActualCheck, centroNombre: c.centroEducativo, fechaStr: conduceRepetido.fechaStr });
+            }
+
+            conduceActualCheck++;
+          }
+        });
+      });
+
+      if (fechasCentroDuplicadas.length > 0) {
+        const resumenFechas = fechasCentroDuplicadas.map(f => ` • ${f.fechaStr} — ${f.centroNombre} (ya tiene el Conduce No. ${pad5(f.conduceExistenteNo)})`).join('\n');
+        alert(`⚠️ No se puede generar la semana.\n\nLas siguientes fechas ya tienen conduces generados previamente para esta empresa:\n\n${resumenFechas}\n\nSi deseas volver a generarlos, primero elimina los conduces anteriores desde la pestaña "Relación de Conduces".`);
+        return;
+      }
+
+      if (conducesDuplicados.length > 0) {
+        const maxConduce = conducesExistentesEmpresa.reduce((max, r) => Math.max(max, Number(r.conduceNo) || 0), 0);
+        const sugerido = maxConduce > 0 ? maxConduce + 1 : conduceInicial;
+        const resumenConduces = conducesDuplicados.map(c => ` • Conduce No. ${pad5(c.conduceNo)} (asignado a ${c.centroNombre} el ${c.fechaStr})`).join('\n');
+        alert(`⚠️ No se puede generar la semana.\n\nLos siguientes números de conduce ya están registrados para esta empresa:\n\n${resumenConduces}\n\n💡 Sugerencia: El próximo número de conduce libre para esta empresa es el No. ${pad5(sugerido)}.`);
+        return;
+      }
+
+      let filasPreview = '<tr><th>Día</th><th>Fecha</th>';
+      centros.forEach((c) => {
+        filasPreview += `<th>${c.centroEducativo} (conduce)</th>`;
+      });
+      filasPreview += '</tr>';
+
+      const datosPorCentro = centros.map(() => []);
+
+      let conduceActual = conduceInicial;
+      DIAS.forEach((dia, di) => {
+        const fecha = new Date(lunes);
+        fecha.setDate(lunes.getDate() + di);
+        const fechaStr = fmtDMY(fecha);
+        const items = menuItems(menuSemana[di]);
+
+        let fila = `<tr><td>${dia}</td><td>${fechaStr}</td>`;
+        centros.forEach((c, ci) => {
+          if (esDiaIncluido(ci, di)) {
+            datosPorCentro[ci].push({ conduceNo: conduceActual, fechaStr, items });
+            fila += `<td><b style="color:var(--primary);">${pad5(conduceActual)}</b></td>`;
+            conduceActual++;
+          } else {
+            fila += `<td style="background:#FEF2F2; color:var(--danger); font-weight:600;">SIN CLASE</td>`;
+          }
+        });
+        fila += '</tr>';
+        filasPreview += fila;
+      });
+
+      document.getElementById('tablaPreview').innerHTML = filasPreview;
+      document.getElementById('preview').classList.add('show');
+
+      const downloadsDiv = document.getElementById('downloads');
+      downloadsDiv.innerHTML = '';
+
+      centros.forEach((c, ci) => {
+        if (datosPorCentro[ci].length === 0) return;
+
+        const paginas = datosPorCentro[ci].map(p => paginaHTML(empresa, c, p.conduceNo, p.fechaStr, p.items)).join('\n<br style="page-break-before:always; clear:both; mso-break-type:section-break;" />\n');
+        const docContent = documentoWord(c, paginas);
+        const nombreArchivo = `${c.archivo}_semana_${semana}.doc`;
+
+        const btn = document.createElement('a');
+        btn.className = 'dlbtn';
+        btn.href = '#';
+        btn.textContent = `Descargar — ${c.centroEducativo} (${datosPorCentro[ci].length}d)`;
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          descargar(nombreArchivo, docContent);
+        });
+        downloadsDiv.appendChild(btn);
+      });
+
+      // Guardar en historial
+      const registrosLote = [];
+      DIAS.forEach((_, di) => {
+        centros.forEach((c, ci) => {
+          const dato = datosPorCentro[ci].find(d => {
+            const fecha = new Date(lunes);
+            fecha.setDate(lunes.getDate() + di);
+            return d.fechaStr === fmtDMY(fecha);
+          });
+          if (dato) {
+            registrosLote.push({
+              regId: "reg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9),
+              conduceNo: dato.conduceNo,
+              fechaStr: dato.fechaStr,
+              centroId: c.id,
+              centroCodigo: c.codigoCentro || '',
+              centroNombre: c.centroEducativo,
+              raciones: Number(c.raciones || 0),
+              semana,
+              loteFecha: new Date().toISOString()
+            });
+          }
+        });
+      });
+      historial.push({
+        id: "lote_" + Date.now(),
+        empresaId: empresa.id,
+        empresaNombre: empresa.nombre,
+        fechaGeneracion: new Date().toISOString(),
+        semana,
+        fechaLunes: fechaVal,
+        conduceInicial,
+        conduceFinal: conduceActual - 1,
+        registros: registrosLote
+      });
+      saveHistorial();
+    });
+
+    // ===== LÓGICA DE RELACIÓN DE CONDUCES =====
+    let vistaActual = null; // { tipo, centroId?, centroNombre?, centroCodigo?, empresaId?, registros? }
+    let ultimaEmpresaRelacionId = null;
+
+    function alCambiarEmpresaRelacion() {
+      vistaActual = null;
+      const selectRel = document.getElementById('relacionEmpresaSelect');
+      const idEmpresa = selectRel ? selectRel.value : '';
+      ultimaEmpresaRelacionId = idEmpresa || null;
+      const vacio = document.getElementById('relacionVacia');
+      const contenido = document.getElementById('relacionContenido');
+      const visor = document.getElementById('relVisor');
+      if (visor) visor.style.display = 'none';
+
+      if (!idEmpresa) {
+        vacio.style.display = 'none';
+        contenido.style.display = 'none';
+        return;
+      }
+
+      const registrosEmpresa = historial.filter(l => l.empresaId === idEmpresa)
+        .flatMap(l => l.registros);
+
+      if (registrosEmpresa.length === 0) {
+        vacio.style.display = 'block';
+        contenido.style.display = 'none';
+        return;
+      }
+
+      vacio.style.display = 'none';
+      contenido.style.display = 'block';
+
+      const empresa = db.find(e => e.id === idEmpresa);
+      const containerCentros = document.getElementById('relOpcionesCentros');
+      containerCentros.innerHTML = '';
+
+      // Obtener centros únicos presentes en historial + los actuales de la empresa
+      const centroIdsEnHistorial = [...new Set(registrosEmpresa.map(r => r.centroId))];
+      const centrosAMostrar = [];
+      if (empresa && empresa.centros) {
+        empresa.centros.forEach(c => {
+          if (centroIdsEnHistorial.includes(c.id)) centrosAMostrar.push(c);
+        });
+      }
+      // Si hay códigos sin ID coincidente (por si se borró el centro), mostrar por registro
+      centroIdsEnHistorial.forEach(cid => {
+        if (!centrosAMostrar.find(c => c.id === cid)) {
+          const primero = registrosEmpresa.find(r => r.centroId === cid);
+          if (primero) {
+            centrosAMostrar.push({
+              id: cid,
+              centroEducativo: primero.centroNombre,
+              codigoCentro: primero.centroCodigo,
+              raciones: 0
+            });
+          }
+        }
+      });
+
+      centrosAMostrar.forEach(c => {
+        const count = registrosEmpresa.filter(r => r.centroId === c.id).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-rel btn-rel-centro';
+        btn.onclick = () => mostrarRelacionCentro(c.id, c.centroEducativo, c.codigoCentro);
+        btn.innerHTML = `
+          <span class="btn-rel-icon">🏫</span>
+          <span>Relación de Conduces — ${c.centroEducativo}</span>
+          <small class="btn-rel-sub">${c.codigoCentro ? 'Código ' + c.codigoCentro + ' · ' : ''}${count} conduc${count === 1 ? '' : 'e'} generado${count === 1 ? '' : 's'}</small>
+        `;
+        containerCentros.appendChild(btn);
+      });
+    }
+
+    function obtenerRegistrosOrdenadosPorConduce(idEmpresa, centroIdFilter = null) {
+      const todos = historial
+        .filter(l => l.empresaId === idEmpresa)
+        .flatMap(l => l.registros)
+        .filter(r => centroIdFilter === null || r.centroId === centroIdFilter);
+      todos.sort((a, b) => a.conduceNo - b.conduceNo);
+      return todos;
+    }
+
+    function renderTablaRelacion(registros, titulo, subtitulo) {
+      document.getElementById('relTitulo').textContent = titulo;
+      document.getElementById('relSubtitulo').textContent = subtitulo || '';
+      document.getElementById('relCantidad').textContent = `${registros.length} Conduce${registros.length === 1 ? '' : 's'}`;
+
+      const tbody = document.getElementById('relTablaBody');
+      const tfoot = document.getElementById('relTablaFoot');
+
+      if (!registros || registros.length === 0) {
+        tbody.innerHTML = `<tr class="rel-sin-datos"><td colspan="5">No hay registros para mostrar.</td></tr>`;
+        tfoot.innerHTML = '';
+      } else {
+        let totalRaciones = 0;
+        tbody.innerHTML = registros.map(r => {
+          totalRaciones += Number(r.raciones || 0);
+          const regId = r.regId || `${r.centroId}_${r.conduceNo}_${r.fechaStr}`;
+          const confirmMsg = `¿Eliminar el conduce N° ${pad5(r.conduceNo)} del ${r.fechaStr}?\n\nCentro: ${r.centroNombre}\n\nEsta acción no se puede deshacer.`;
+          return `<tr data-regid="${regId}">
+            <td>${r.fechaStr}</td>
+            <td>${pad5(r.conduceNo)}</td>
+            <td>
+              ${r.centroCodigo ? `<span class="rel-codigo">${r.centroCodigo}</span>` : ''}
+              <span class="rel-centro-nombre">${r.centroNombre}</span>
+            </td>
+            <td>${Number(r.raciones || 0).toLocaleString('es-DO')}</td>
+            <td><button type="button" class="btn-delete-reg" title="Eliminar conduce N° ${pad5(r.conduceNo)}" onclick='confirmarEliminarConduce("${regId}", ${JSON.stringify(confirmMsg)})'>🗑️</button></td>
+          </tr>`;
+        }).join('');
+        tfoot.innerHTML = `<tr>
+          <td colspan="3">Total de Raciones</td>
+          <td>${totalRaciones.toLocaleString('es-DO')}</td>
+          <td></td>
+        </tr>`;
+      }
+
+      document.getElementById('relVisor').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('relVisor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+
+    function confirmarEliminarConduce(regId, mensaje) {
+      if (!confirm(mensaje)) return;
+      eliminarConducePorId(regId);
+    }
+
+    function eliminarConducePorId(regId) {
+      let eliminado = false;
+      for (let li = 0; li < historial.length && !eliminado; li++) {
+        const lote = historial[li];
+        const idx = lote.registros.findIndex(r => {
+          const id = r.regId || `${r.centroId}_${r.conduceNo}_${r.fechaStr}`;
+          return id === regId;
+        });
+        if (idx >= 0) {
+          lote.registros.splice(idx, 1);
+          eliminado = true;
+        }
+      }
+      // Eliminar lotes vacíos para evitar basura
+      historial = historial.filter(lote => lote.registros.length > 0);
+      saveHistorial();
+
+      // Re-renderizar la vista actual
+      if (vistaActual) {
+        if (vistaActual.tipo === 'general') {
+          reabrirVistaActual(true);
+        } else if (vistaActual.tipo === 'centro') {
+          reabrirVistaActual(true);
+        }
+      }
+    }
+
+    function reabrirVistaActual(despuesDeEliminar = false) {
+      const selectRel = document.getElementById('relacionEmpresaSelect');
+      const idEmpresa = selectRel ? selectRel.value : '';
+      if (!idEmpresa || !vistaActual) return;
+
+      if (vistaActual.tipo === 'general') {
+        const empresa = db.find(e => e.id === idEmpresa);
+        const registros = obtenerRegistrosOrdenadosPorConduce(idEmpresa);
+        vistaActual.empresaId = idEmpresa;
+        vistaActual.empresaNombre = empresa ? empresa.nombre : '';
+        vistaActual.registros = registros;
+        renderTablaRelacion(
+          registros,
+          'Relación de Conduces General',
+          empresa ? `${empresa.nombre} · Todos los centros, ordenados por No. de Conduce` : ''
+        );
+        if (registros.length === 0 && despuesDeEliminar) {
+          document.getElementById('relVisor').style.display = 'none';
+          alCambiarEmpresaRelacion();
+        }
+      } else if (vistaActual.tipo === 'centro') {
+        const registros = obtenerRegistrosOrdenadosPorConduce(idEmpresa, vistaActual.centroId);
+        vistaActual.empresaId = idEmpresa;
+        vistaActual.registros = registros;
+        renderTablaRelacion(
+          registros,
+          `Relación de Conduces — ${vistaActual.centroNombre}`,
+          `${vistaActual.centroCodigo ? 'Código ' + vistaActual.centroCodigo + ' · ' : ''}Solo conduces de este centro, ordenados por No. de Conduce`
+        );
+        if (registros.length === 0 && despuesDeEliminar) {
+          document.getElementById('relVisor').style.display = 'none';
+          alCambiarEmpresaRelacion();
+        }
+      }
+    }
+
+    function mostrarRelacionGeneral() {
+      const selectRel = document.getElementById('relacionEmpresaSelect');
+      const idEmpresa = selectRel ? selectRel.value : '';
+      if (!idEmpresa) return;
+      const empresa = db.find(e => e.id === idEmpresa);
+      const registros = obtenerRegistrosOrdenadosPorConduce(idEmpresa);
+      vistaActual = { tipo: 'general', empresaId: idEmpresa, empresaNombre: empresa ? empresa.nombre : '', registros };
+      renderTablaRelacion(
+        registros,
+        'Relación de Conduces General',
+        empresa ? `${empresa.nombre} · Todos los centros, ordenados por No. de Conduce` : ''
+      );
+    }
+
+    function mostrarRelacionCentro(centroId, centroNombre, centroCodigo) {
+      const selectRel = document.getElementById('relacionEmpresaSelect');
+      const idEmpresa = selectRel ? selectRel.value : '';
+      if (!idEmpresa) return;
+      const registros = obtenerRegistrosOrdenadosPorConduce(idEmpresa, centroId);
+      vistaActual = { tipo: 'centro', empresaId: idEmpresa, centroId, centroNombre, centroCodigo, registros };
+      renderTablaRelacion(
+        registros,
+        `Relación de Conduces — ${centroNombre}`,
+        `${centroCodigo ? 'Código ' + centroCodigo + ' · ' : ''}Solo conduces de este centro, ordenados por No. de Conduce`
+      );
+    }
+
+    function cerrarRelacion() {
+      vistaActual = null;
+      document.getElementById('relVisor').style.display = 'none';
+    }
+
+    // ===== IMPRESIÓN / EXPORTACIÓN A WORD DE RELACIÓN =====
+    function imprimirRelacion() {
+      if (!vistaActual || !vistaActual.registros || vistaActual.registros.length === 0) {
+        alert('No hay registros para imprimir en esta relación.');
+        return;
+      }
+      const empresa = db.find(e => e.id === vistaActual.empresaId);
+      if (!empresa) {
+        alert('Empresa no encontrada.');
+        return;
+      }
+
+      const htmlRelacion = construirHTMLRelacion(empresa, vistaActual);
+      const contenidoDoc = documentoRelacionWord(htmlRelacion);
+
+      // Detectar rango de fechas para mes/año
+      const meses = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+      const fechas = vistaActual.registros.map(r => {
+        const [dd, mm, yy] = r.fechaStr.split('/').map(Number);
+        return new Date(yy, (mm||1) - 1, dd||1);
+      });
+      fechas.sort((a,b) => a - b);
+      const primera = fechas[0];
+      const ultima = fechas[fechas.length - 1];
+      let sufijo = `${meses[primera.getMonth()]}_${primera.getFullYear()}`;
+      if (primera.getMonth() !== ultima.getMonth() || primera.getFullYear() !== ultima.getFullYear()) {
+        sufijo = `${meses[primera.getMonth()]}_${primera.getFullYear()}_a_${meses[ultima.getMonth()]}_${ultima.getFullYear()}`;
+      }
+
+      let nombreArchivo = 'Relacion_Conduces';
+      if (vistaActual.tipo === 'general') {
+        nombreArchivo += `_GENERAL_${(empresa.nombre||'EMPRESA').toUpperCase().replace(/[^A-Z0-9_]+/g, '_')}_${sufijo}`;
+      } else {
+        nombreArchivo += `_${(vistaActual.centroNombre||'CENTRO').toUpperCase().replace(/[^A-Z0-9_]+/g, '_')}_${sufijo}`;
+      }
+      nombreArchivo += '.doc';
+
+      descargar(nombreArchivo, contenidoDoc);
+    }
+
+    function construirHTMLRelacion(empresa, vista) {
+      const meses = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+      const registros = vista.registros || [];
+
+      // Calcular mes y año (rango) para el título
+      const fechas = registros.map(r => {
+        const [dd, mm, yy] = r.fechaStr.split('/').map(Number);
+        return new Date(yy, (mm||1) - 1, dd||1);
+      });
+      fechas.sort((a,b) => a - b);
+      const primera = fechas[0];
+      const ultima = fechas[fechas.length - 1];
+      let mesTitulo = `${meses[primera.getMonth()]} ${primera.getFullYear()}`;
+      if (primera.getMonth() !== ultima.getMonth() || primera.getFullYear() !== ultima.getFullYear()) {
+        mesTitulo = `${meses[primera.getMonth()]} ${primera.getFullYear()} A ${meses[ultima.getMonth()]} ${ultima.getFullYear()}`;
+      }
+
+      const primerConduce = registros[0]?.conduceNo ?? 0;
+      const ultimoConduce = registros[registros.length - 1]?.conduceNo ?? 0;
+      const totalRaciones = registros.reduce((s, r) => s + Number(r.raciones || 0), 0);
+
+      // COLOR EMPRESA — usa el color definido en la configuración de la empresa
+      const colorEmpresa = empresa.color || '#1f5c6b';
+
+      // CONTENEDOR PRINCIPAL: misma fuente y base que paginaHTML (Times New Roman)
+      let html = `<div style="font-family:'Times New Roman',serif; font-size:11pt; line-height:1.1;">\n`;
+
+      // HEADER DE EMPRESA: COMPLETO e IGUAL que en los conduces (SIN línea separadora)
+      html += `    <p style="text-align:center;margin:0;color:${colorEmpresa};font-weight:bold;font-size:20pt;text-transform:uppercase;">${escaparHTML(empresa.nombre)}</p>\n`;
+      html += `    <p style="text-align:center;margin:2px 0 0;font-weight:bold;font-size:10pt;">${escaparHTML(empresa.direccion || '')}</p>\n`;
+      html += `    <p style="text-align:center;margin:2px 0 0;font-weight:bold;font-size:10pt;">TEL.: ${escaparHTML(empresa.telefono || '')}</p>\n`;
+      html += `    <p style="text-align:center;margin:2px 0 24px;font-weight:bold;font-size:10pt;">RNC ${escaparHTML(empresa.rnc || '')}</p>\n`;
+
+      // TÍTULO RELACIÓN: tamaño de letra reducido
+      html += `    <h3 style="text-align:center; font-family:'Times New Roman',serif; font-size:14pt; font-weight:bold; color:#000000; margin: 0 0 6pt 0; line-height:1.3;">RELACIÓN DE CONDUCES <span style="color:#C00000;">${mesTitulo}</span></h3>\n`;
+      html += `    <p style="text-align:center; font-family:'Times New Roman',serif; font-size:10pt; font-weight:bold; color:#000000; margin: 0 0 20pt 0;">CANTIDAD DE CONDUCES <span style="color:#C00000;">${registros.length}</span>. DEL <span style="color:#C00000;">${pad5(primerConduce)}</span> AL <span style="color:#C00000;">${pad5(ultimoConduce)}</span></p>\n`;
+
+      // TABLA: mismo grosor de borde que conduces (#000 1px), igual collapse, mismo font
+      html += `    <table border="1" cellspacing="0" cellpadding="6" style="width:100%; border-collapse:collapse; font-family:'Times New Roman',serif; font-size:11pt;">\n`;
+      html += `      <thead>
+        <tr style="background:#FFFFFF;">
+          <th style="border:1px solid #000000; text-align:center; padding: 8pt 6pt; font-weight:bold; font-size:11pt; width:18%; background:${colorEmpresa}; color:#FFFFFF;">FECHA</th>
+          <th style="border:1px solid #000000; text-align:center; padding: 8pt 6pt; font-weight:bold; font-size:11pt; width:17%; background:${colorEmpresa}; color:#FFFFFF;">NO. DE<br>CONDUCE</th>
+          <th style="border:1px solid #000000; text-align:center; padding: 8pt 6pt; font-weight:bold; font-size:11pt; width:48%; background:${colorEmpresa}; color:#FFFFFF;">CÓDIGO Y NOMBRE DEL CENTRO<br>EDUCATIVO</th>
+          <th style="border:1px solid #000000; text-align:center; padding: 8pt 6pt; font-weight:bold; font-size:11pt; width:17%; background:${colorEmpresa}; color:#FFFFFF;">CANTIDAD DE RACIONES</th>
+        </tr>
+      </thead>\n      <tbody>\n`;
+
+      registros.forEach((r, idx) => {
+        const codigoStr = r.centroCodigo ? `${r.centroCodigo}  ` : '';
+        const zebra = idx % 2 === 1 ? 'background:#F8FAFC;' : '';
+        html += `        <tr style="${zebra}">
+          <td style="border:1px solid #000000; padding: 8pt 6pt; text-align:left;">${escaparHTML(r.fechaStr)}</td>
+          <td style="border:1px solid #000000; padding: 8pt 6pt; text-align:center; font-family:'Times New Roman',serif;">${pad5(r.conduceNo)}</td>
+          <td style="border:1px solid #000000; padding: 8pt 6pt; text-align:left;">${escaparHTML(codigoStr + r.centroNombre)}</td>
+          <td style="border:1px solid #000000; padding: 8pt 6pt; text-align:right;">${Number(r.raciones || 0).toLocaleString('es-DO')}</td>
+        </tr>\n`;
+      });
+
+      // Última fila: Total (SIN color)
+      html += `        <tr>
+          <td style="border:1px solid #000000; padding: 8pt 6pt; text-align:left;"></td>
+          <td style="border:1px solid #000000; padding: 8pt 6pt; text-align:center;"></td>
+          <td style="border:1px solid #000000; padding: 8pt 6pt; text-align:right; font-weight:bold;">Total:</td>
+          <td style="border:1px solid #000000; padding: 8pt 6pt; text-align:right; font-weight:bold;">${totalRaciones.toLocaleString('es-DO')}</td>
+        </tr>\n`;
+
+      html += `      </tbody>\n    </table>\n`;
+
+      // Pie: FIRMA Y SELLO DE LA EMPRESA (mismo estilo que en conduces: underline, weight bold)
+      html += `    <p style="margin-top: 140pt; font-family:'Times New Roman',serif; font-size:12pt; font-weight:bold; text-decoration:underline; color:#000000;">FIRMA Y SELLO DE LA EMPRESA</p>\n`;
+      html += `  </div>\n`;
+
+      return html;
+    }
+
+    function documentoRelacionWord(paginasHTML) {
+      return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<!--[if gte mso 9]>
+<xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml>
+<![endif]-->
+<style>
+  @page { size: 8.5in 11in; margin: 0.5in 0.6in; }
+  p { margin: 0; padding: 0; }
+  table { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+  h2, h3 { mso-bidi-font-family: 'Times New Roman'; }
+</style>
+</head>
+<body>
+${paginasHTML}
+</body>
+</html>`;
+    }
+
+    function escaparHTML(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ========== FACTURA GUBERNAMENTAL ==========
+    const MESES_NOMBRES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+
+    let _factMesAnioInicializado = false;
+
+    function inicializarSelectsMesAnio() {
+      if (_factMesAnioInicializado) return;
+      const selMes = document.getElementById('facturaMes');
+      const selAnio = document.getElementById('facturaAnio');
+      if (!selMes || !selAnio) return;
+
+      const hoy = new Date();
+      const mesActual = hoy.getMonth();
+      const anioActual = hoy.getFullYear();
+
+      if (selMes.options.length === 0) {
+        MESES_NOMBRES.forEach((n, i) => {
+          const o = document.createElement('option');
+          o.value = i;
+          o.textContent = n;
+          selMes.appendChild(o);
+        });
+        selMes.value = mesActual;
+      }
+
+      if (selAnio.options.length === 0) {
+        const desde = anioActual - 3;
+        const hasta = anioActual + 2;
+        for (let y = hasta; y >= desde; y--) {
+          const o = document.createElement('option');
+          o.value = y;
+          o.textContent = y;
+          selAnio.appendChild(o);
+        }
+        selAnio.value = anioActual;
+      }
+
+      const elVal = document.getElementById('factValidoHasta');
+      const elFecha = document.getElementById('factFecha');
+      if (elVal && !elVal.value) {
+        const ult = new Date(anioActual, mesActual + 1, 0);
+        elVal.value = formatearFechaInput(ult);
+      }
+      if (elFecha && !elFecha.value) {
+        elFecha.value = formatearFechaInput(hoy);
+      }
+      _factMesAnioInicializado = true;
+    }
+
+    function formatearFechaInput(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatearFechaRD(dateObj) {
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yy = dateObj.getFullYear();
+      return `${day}/${mm}/${yy}`;
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function obtenerConducesMes(empresaId, mes, anio) {
+      if (!Array.isArray(historial)) return [];
+      const out = [];
+      for (const lote of historial) {
+        if (!lote || lote.empresaId !== empresaId) continue;
+        for (const r of (lote.registros || [])) {
+          const parts = String(r.fechaStr || '').split('/');
+          if (parts.length !== 3) continue;
+          const [dd, mm, yy] = parts.map(Number);
+          if ((mm - 1) === mes && yy === anio) {
+            out.push({
+              ...r,
+              dateObj: new Date(yy, (mm - 1), dd)
+            });
+          }
+        }
+      }
+      out.sort((a, b) => a.conduceNo - b.conduceNo);
+      return out;
+    }
+
+    function alCambiarDatosFactura() {
+      const selectEmp = document.getElementById('facturaEmpresaSelect');
+      const selMes = document.getElementById('facturaMes');
+      const selAnio = document.getElementById('facturaAnio');
+      if (!selectEmp || !selMes || !selAnio) return;
+
+      const empresaId = selectEmp.value;
+      const mes = Number(selMes.value);
+      const anio = Number(selAnio.value);
+
+      const elPreview = document.getElementById('facturaPreview');
+      const elVacio = document.getElementById('facturaSinDatos');
+      if (!empresaId || isNaN(mes) || isNaN(anio)) {
+        if (elPreview) elPreview.style.display = 'none';
+        if (elVacio) elVacio.style.display = 'none';
+        return;
+      }
+
+      const registros = obtenerConducesMes(empresaId, mes, anio);
+      if (registros.length === 0) {
+        if (elPreview) elPreview.style.display = 'none';
+        if (elVacio) elVacio.style.display = 'block';
+        return;
+      }
+      if (elVacio) elVacio.style.display = 'none';
+      if (elPreview) elPreview.style.display = 'block';
+
+      const totalRaciones = registros.reduce((s, r) => s + Number(r.raciones || 0), 0);
+      const primerConduce = registros[0].conduceNo;
+      const ultimoConduce = registros[registros.length - 1].conduceNo;
+
+      // Período de facturación: según primera y última fecha del mes
+      const fechasOrdenadas = registros.slice().sort((a,b) => a.dateObj - b.dateObj);
+      const primerFecha = fechasOrdenadas[0].dateObj;
+      const ultimaFecha = fechasOrdenadas[fechasOrdenadas.length - 1].dateObj;
+      const periodo = `${MESES_NOMBRES[mes]}: ${formatearFechaRD(primerFecha)} AL ${formatearFechaRD(ultimaFecha)}`;
+
+      document.getElementById('factPeriodo').textContent = periodo;
+      document.getElementById('factConduceInfo').textContent = `${registros.length} DEL No. ${pad5(primerConduce)} AL ${pad5(ultimoConduce)}`;
+
+      // Datos tabla y totales
+      const precio = Number(document.getElementById('factPrecioRacion')?.value || 0);
+      const itbisPct = Number(document.getElementById('factItbisPct')?.value || 0);
+      const subtotal = +(totalRaciones * precio).toFixed(2);
+      const itbis = +(subtotal * (itbisPct / 100)).toFixed(2);
+      const total = +(subtotal + itbis).toFixed(2);
+
+      document.getElementById('factCantRaciones').textContent = totalRaciones.toLocaleString('es-DO');
+      document.getElementById('factPrecioMostrado').textContent = precio.toFixed(2);
+      document.getElementById('factSubtotalMostrado').textContent = subtotal.toLocaleString('es-DO', {minimumFractionDigits:2, maximumFractionDigits:2});
+      document.getElementById('factSubtotalFinal').textContent = subtotal.toLocaleString('es-DO', {minimumFractionDigits:2, maximumFractionDigits:2});
+      document.getElementById('factItbisFinal').textContent = itbis.toLocaleString('es-DO', {minimumFractionDigits:2, maximumFractionDigits:2});
+      document.getElementById('factTotalFinal').textContent = total.toLocaleString('es-DO', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    // ====== GENERACIÓN DOCUMENTO WORD DE FACTURA ======
+    function construirHTMLFactura() {
+      const selectEmp = document.getElementById('facturaEmpresaSelect');
+      const selMes = document.getElementById('facturaMes');
+      const selAnio = document.getElementById('facturaAnio');
+      const empresa = db.find(e => e.id === selectEmp.value);
+      if (!empresa) return '';
+
+      const mes = Number(selMes.value);
+      const anio = Number(selAnio.value);
+      const registros = obtenerConducesMes(empresa.id, mes, anio);
+      if (registros.length === 0) return '';
+
+      const colorEmpresa = empresa.color || '#1f5c6b';
+      const colorAzulOscuro = '#1f3a7a';
+
+      const totalRaciones = registros.reduce((s, r) => s + Number(r.raciones || 0), 0);
+      const primerConduce = registros[0].conduceNo;
+      const ultimoConduce = registros[registros.length - 1].conduceNo;
+
+      const fechasOrdenadas = registros.slice().sort((a,b) => a.dateObj - b.dateObj);
+      const primerFecha = fechasOrdenadas[0].dateObj;
+      const ultimaFecha = fechasOrdenadas[fechasOrdenadas.length - 1].dateObj;
+      const periodo = `${MESES_NOMBRES[mes]}: ${formatearFechaRD(primerFecha)} AL ${formatearFechaRD(ultimaFecha)}`;
+
+      const precio = Number(document.getElementById('factPrecioRacion')?.value || 0);
+      const itbisPct = Number(document.getElementById('factItbisPct')?.value || 0);
+      const subtotal = +(totalRaciones * precio).toFixed(2);
+      const itbis = +(subtotal * (itbisPct / 100)).toFixed(2);
+      const total = +(subtotal + itbis).toFixed(2);
+
+      const ncf = document.getElementById('factNcf')?.value?.trim() || '';
+      const factNo = document.getElementById('factNo')?.value?.trim() || '';
+      const validoHastaVal = document.getElementById('factValidoHasta')?.value || '';
+      const fechaVal = document.getElementById('factFecha')?.value || '';
+      const validoHasta = validoHastaVal ? formatearFechaRD(new Date(validoHastaVal + 'T00:00:00')) : '';
+      const fechaFactura = fechaVal ? formatearFechaRD(new Date(fechaVal + 'T00:00:00')) : '';
+      const gerente = empresa.gerenteGeneral || empresa.nombre || '';
+
+      const fmt = (n) => n.toLocaleString('es-DO', {minimumFractionDigits:2, maximumFractionDigits:2});
+      const fmtInt = (n) => n.toLocaleString('es-DO');
+
+      // Tipo de fuente Times New Roman, estructurado para encajar en 1 sola hoja
+      let html = `<div style="font-family:'Times New Roman',serif; font-size:10.5pt; line-height:1.15; color:#000000;">\n`;
+
+      // HEADER DE EMPRESA
+      html += `    <p style="text-align:center;margin:0;color:${colorEmpresa};font-weight:bold;font-size:18pt;text-transform:uppercase;line-height:1.1;">${escaparHTML(empresa.nombre)}</p>\n`;
+      html += `    <p style="text-align:center;margin:2px 0 0;font-weight:bold;font-size:9.5pt;line-height:1.15;">${escaparHTML(empresa.direccion || '')}</p>\n`;
+      html += `    <p style="text-align:center;margin:1px 0 0;font-weight:bold;font-size:9.5pt;line-height:1.15;">TEL.: ${escaparHTML(empresa.telefono || '')}</p>\n`;
+      html += `    <p style="text-align:center;margin:1px 0 10px;font-weight:bold;font-size:9.5pt;line-height:1.15;">RNC ${escaparHTML(empresa.rnc || '')}</p>\n`;
+
+      // Título FACTURA GUBERNAMENTAL
+      html += `    <h2 style="text-align:center; font-family:'Times New Roman',serif; font-size:15pt; font-weight:bold; color:#000000; margin: 0 0 22pt 0; letter-spacing: 0.5pt; line-height:1.1;">FACTURA GUBERNAMENTAL</h2>\n`;
+
+      // Bloque 1: VALIDO HASTA / NCF / FACTURA NO / FECHA (líneas muy juntas entre sí, más separado del título y del siguiente bloque)
+      html += `    <table border="0" cellspacing="0" cellpadding="0" style="width:100%; margin:0 0 18pt 0; font-size:10.5pt; line-height:1.05;">
+        <tr>
+          <td style="width:58%;"></td>
+          <td style="width:24%; font-weight:bold; padding:0;">VÁLIDO HASTA:</td>
+          <td style="width:18%; padding:0;">${escaparHTML(validoHasta)}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td style="font-weight:bold; padding:0;">NCF:</td>
+          <td style="padding:0;">${escaparHTML(ncf)}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td style="font-weight:bold; padding:0;">FACTURA NO. ${escaparHTML(factNo)}</td>
+          <td style="padding:0;"></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td style="font-weight:bold; padding:0;">FECHA:</td>
+          <td style="padding:0;">${escaparHTML(fechaFactura)}</td>
+        </tr>
+      </table>\n`;
+
+      // Bloque 2: CLIENTE / RNC (líneas muy juntas entre sí, más separado de los otros bloques)
+      html += `    <table border="0" cellspacing="0" cellpadding="0" style="width:100%; margin:0 0 18pt 0; font-size:10.5pt; line-height:1.05;">
+        <tr>
+          <td style="width:24%; font-weight:bold; padding:0;">CLIENTE:</td>
+          <td style="width:76%; padding:0;">INSTITUTO NACIONAL DE BIENESTAR ESTUDIANTIL</td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; padding:0;">RNC:</td>
+          <td style="padding:0;">401-50561-4</td>
+        </tr>
+      </table>\n`;
+
+      // Bloque 3: PERIODO FACTURACIÓN / CANTIDAD DE CONDUCES (líneas muy juntas entre sí, más separado de los otros bloques)
+      html += `    <table border="0" cellspacing="0" cellpadding="0" style="width:100%; margin:0 0 18pt 0; font-size:10.5pt; line-height:1.05;">
+        <tr>
+          <td style="width:40%; font-weight:bold; padding:0;">PERIODO DE FACTURACIÓN:</td>
+          <td style="width:60%; padding:0; font-weight:bold;">${escaparHTML(periodo)}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; padding:0;">CANTIDAD DE CONDUCES:</td>
+          <td style="padding:0; font-weight:bold;">${registros.length} DEL No. ${pad5(primerConduce)} AL ${pad5(ultimoConduce)}</td>
+        </tr>
+      </table>\n`;
+
+      // TABLA PRINCIPAL (bordes negros 1px, compacidad optimizada)
+      html += `    <table border="1" cellspacing="0" cellpadding="4" style="width:100%; border-collapse:collapse; font-family:'Times New Roman',serif; font-size:10.5pt; line-height:1.15;">
+        <thead>
+          <tr>
+            <th style="border:1px solid #000000; text-align:center; padding:5pt 4pt; font-weight:bold; width:36%;">PRODUCTO</th>
+            <th style="border:1px solid #000000; text-align:center; padding:5pt 4pt; font-weight:bold; width:15%;">CANTIDAD</th>
+            <th style="border:1px solid #000000; text-align:center; padding:5pt 4pt; font-weight:bold; width:18%;">PRECIO S/ITBIS</th>
+            <th style="border:1px solid #000000; text-align:center; padding:5pt 4pt; font-weight:bold; width:31%;">VALOR RD$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border:1px solid #000000; padding:5pt 4pt;">CANTIDAD DE RACIONES</td>
+            <td style="border:1px solid #000000; padding:5pt 4pt; text-align:center;">${fmtInt(totalRaciones)}</td>
+            <td style="border:1px solid #000000; padding:5pt 4pt; text-align:center;">${precio.toFixed(2)}</td>
+            <td style="border:1px solid #000000; padding:5pt 4pt; text-align:right;">${fmt(subtotal)}</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #000000; padding:4pt;">&nbsp;</td>
+            <td style="border:1px solid #000000; padding:4pt;">&nbsp;</td>
+            <td style="border:1px solid #000000; padding:4pt;">&nbsp;</td>
+            <td style="border:1px solid #000000; padding:4pt;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #000000; padding:4pt;">&nbsp;</td>
+            <td style="border:1px solid #000000; padding:4pt;">&nbsp;</td>
+            <td style="border:1px solid #000000; padding:4pt;">&nbsp;</td>
+            <td style="border:1px solid #000000; padding:4pt;">&nbsp;</td>
+          </tr>
+        </tbody>
+      </table>\n`;
+
+      // TOTALES: alineados a la derecha
+      html += `    <table border="0" cellspacing="0" cellpadding="2" style="width:100%; margin: 10pt 0 0 auto; font-family:'Times New Roman',serif; font-size:11pt; line-height:1.2;">
+        <tr>
+          <td style="width:60%;"></td>
+          <td style="width:20%; font-weight:bold; text-align:right; padding:2pt 4pt;">SUB TOTAL</td>
+          <td style="width:20%; font-weight:bold; text-align:right; padding:2pt 4pt;">${fmt(subtotal)}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td style="font-weight:bold; text-align:right; padding:2pt 4pt;">ITBIS</td>
+          <td style="font-weight:bold; text-align:right; padding:2pt 4pt;">${fmt(itbis)}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td style="font-weight:bold; text-align:right; padding:2pt 4pt;">TOTAL</td>
+          <td style="font-weight:bold; text-align:right; padding:2pt 4pt;">${fmt(total)}</td>
+        </tr>
+      </table>\n`;
+
+      // FIRMA (GERENTE GENERAL) - Margen superior adecuado para 1 hoja
+      html += `    <div style="margin-top: 35pt; width:45%;">
+        <div style="border-top: 1.5pt solid #000000; margin-bottom:4pt;"></div>
+        <p style="margin:0; font-weight:bold; font-size:11pt; line-height:1.2;">${escaparHTML(gerente)}</p>
+        <p style="margin:2pt 0 0 0; font-size:11pt; line-height:1.2;">Gerente General</p>
+      </div>\n`;
+
+      html += `  </div>\n`;
+      return html;
+    }
+
+    function documentoFacturaWord(paginasHTML) {
+      return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<!--[if gte mso 9]>
+<xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml>
+<![endif]-->
+<style>
+  @page { size: 8.5in 11in; margin: 0.4in 0.5in; }
+  p { margin: 0; padding: 0; mso-margin-top-alt: 0; mso-margin-bottom-alt: 0; }
+  table { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+  h2, h3 { mso-bidi-font-family: 'Times New Roman'; margin: 0; padding: 0; }
+</style>
+</head>
+<body>
+${paginasHTML}
+</body>
+</html>`;
+    }
+
+    function descargarFacturaWord() {
+      const contenido = construirHTMLFactura();
+      if (!contenido) {
+        alert('No hay datos disponibles para generar la factura.');
+        return;
+      }
+
+      const selectEmp = document.getElementById('facturaEmpresaSelect');
+      const selMes = document.getElementById('facturaMes');
+      const selAnio = document.getElementById('facturaAnio');
+      const emp = db.find(e => e.id === selectEmp.value);
+      const factNo = document.getElementById('factNo')?.value?.trim() || '00';
+
+      const nombreEmp = (emp?.nombre || 'Factura').replace(/[^A-Za-z0-9ÁÉÍÓÚáéíóúÑñ_-]/g, '_');
+      const nombreArchivo = `Factura_Gubernamental_${nombreEmp}_${MESES_NOMBRES[Number(selMes.value)]}_${selAnio.value}_${factNo}.doc`;
+
+      const htmlDoc = documentoFacturaWord(contenido);
+      const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nombreArchivo;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // INICIALIZACIÓN
+    initDatabase();
+    initHistorial();
+    initMenus();
+    cargarEmpresasDropdowns();
+    actualizarInfoEmpresaSeleccionada();
+  </script>
+</body>
+
+</html>
